@@ -1,6 +1,6 @@
 package com.chelios.game.admin.service;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.chelios.game.admin.dto.AdminUserCreateRequest;
 import com.chelios.game.admin.dto.AdminUserUpdateRequest;
@@ -41,13 +41,13 @@ public class AdminUserService {
     private final PasswordEncoder passwordEncoder;
 
     public PageResult<AdminUserVO> page(int pageNo, int pageSize, String keyword) {
-        LambdaQueryWrapper<AdminUser> query = new LambdaQueryWrapper<>();
+        QueryWrapper<AdminUser> query = new QueryWrapper<>();
         if (keyword != null && !keyword.isBlank()) {
             String value = keyword.trim();
-            query.and(wrapper -> wrapper.like(AdminUser::getUsername, value)
-                    .or().like(AdminUser::getRealName, value));
+            query.and(wrapper -> wrapper.like("username", value)
+                    .or().like("real_name", value));
         }
-        query.orderByDesc(AdminUser::getId);
+        query.orderByDesc("id");
         Page<AdminUser> page = adminUserMapper.selectPage(
                 new Page<>(Math.max(1, pageNo), Math.min(Math.max(1, pageSize), 100)), query);
 
@@ -55,7 +55,7 @@ public class AdminUserService {
         for (AdminUser user : page.getRecords()) {
             List<Long> roleIds = adminUserRoleMapper.selectRoleIds(user.getId());
             List<String> roleNames = adminUserMapper.selectRoles(user.getId()).stream()
-                    .map(AdminRole::getName).toList();
+                    .map(role -> role.getName()).toList();
             records.add(new AdminUserVO(user, roleIds, roleNames));
         }
         return PageResult.of(page.getTotal(), page.getCurrent(), page.getSize(), records);
@@ -77,7 +77,7 @@ public class AdminUserService {
         adminUserMapper.insert(user);
         replaceRoles(user.getId(), roleIds);
         return new AdminUserVO(user, roleIds,
-                adminUserMapper.selectRoles(user.getId()).stream().map(AdminRole::getName).toList());
+                adminUserMapper.selectRoles(user.getId()).stream().map(role -> role.getName()).toList());
     }
 
     @Transactional
@@ -175,8 +175,8 @@ public class AdminUserService {
         }
 
         void checkRoleRemoval(List<Long> newRoleIds) {
-            AdminRole superRole = adminRoleMapper.selectOne(new LambdaQueryWrapper<AdminRole>()
-                    .eq(AdminRole::getCode, SUPER_ADMIN));
+            AdminRole superRole = adminRoleMapper.selectOne(new QueryWrapper<AdminRole>()
+                    .eq("code", SUPER_ADMIN));
             if (superRole == null) {
                 return;
             }
@@ -188,8 +188,8 @@ public class AdminUserService {
         }
 
         void checkDelete() {
-            AdminRole superRole = adminRoleMapper.selectOne(new LambdaQueryWrapper<AdminRole>()
-                    .eq(AdminRole::getCode, SUPER_ADMIN));
+            AdminRole superRole = adminRoleMapper.selectOne(new QueryWrapper<AdminRole>()
+                    .eq("code", SUPER_ADMIN));
             if (superRole == null) {
                 return;
             }

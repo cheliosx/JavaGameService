@@ -8,7 +8,8 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-import java.time.Duration;
+import java.util.Objects;
+import java.util.concurrent.TimeUnit;
 
 /**
  * 在线人数写入 Redis，后台仪表盘读取；TTL 保证推送服宕机后快速归零。
@@ -25,8 +26,9 @@ public class OnlineCountReporter {
     public void report() {
         int online = registry.onlineUsers();
         try {
-            redisTemplate.opsForValue().set(RedisKeys.PUSH_ONLINE_COUNT, String.valueOf(online),
-                    Duration.ofSeconds(30));
+            redisTemplate.opsForValue().set(RedisKeys.PUSH_ONLINE_COUNT,
+                    Objects.requireNonNull(String.valueOf(online)),
+                    30, TimeUnit.SECONDS);
         } catch (Exception e) {
             log.debug("在线人数上报失败: {}", e.getMessage());
         }

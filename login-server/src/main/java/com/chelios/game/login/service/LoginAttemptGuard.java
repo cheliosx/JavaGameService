@@ -7,7 +7,10 @@ import com.chelios.game.common.redis.RedisKeys;
 import com.chelios.game.login.config.LoginProperties;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Component;
+
+import java.util.concurrent.TimeUnit;
 
 /**
  * 登录失败次数限制，防止撞库。计数存 Redis，过期即自动清零。
@@ -39,7 +42,7 @@ public class LoginAttemptGuard {
         String key = key(channel, identifier);
         Long count = redisTemplate.opsForValue().increment(key);
         if (count != null && count == 1L) {
-            redisTemplate.expire(key, properties.getFailWindow());
+            redisTemplate.expire(key, properties.getFailWindow().toMillis(), TimeUnit.MILLISECONDS);
         }
     }
 
@@ -47,7 +50,7 @@ public class LoginAttemptGuard {
         redisTemplate.delete(key(channel, identifier));
     }
 
-    private String key(Channel channel, String identifier) {
+    private @NonNull String key(Channel channel, String identifier) {
         return RedisKeys.loginFail(channel.getCode(), identifier == null ? "unknown" : identifier.toLowerCase());
     }
 }

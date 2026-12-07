@@ -11,7 +11,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 
-import java.time.Duration;
 import java.util.List;
 
 @Configuration
@@ -28,8 +27,8 @@ public class LoginWebConfig {
     @Bean
     public RestClient thirdPartyRestClient(RestClient.Builder builder) {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(Duration.ofSeconds(3));
-        factory.setReadTimeout(Duration.ofSeconds(5));
+        factory.setConnectTimeout(3_000);
+        factory.setReadTimeout(5_000);
         return builder.requestFactory(factory).build();
     }
 

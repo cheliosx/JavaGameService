@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 /**
  * 游戏内消息 → Redis Stream。推送服负责实际投递：
@@ -36,7 +37,8 @@ public class PushService {
         }
         String cooldownKey = RedisKeys.CHAT_WORLD_PREFIX + role.getId();
         Boolean acquired = redisTemplate.opsForValue()
-                .setIfAbsent(cooldownKey, "1", roleProperties.getWorldChatCooldown());
+                .setIfAbsent(cooldownKey, "1", roleProperties.getWorldChatCooldown().toMillis(),
+                        TimeUnit.MILLISECONDS);
         if (!Boolean.TRUE.equals(acquired)) {
             throw new BizException(ErrorCode.LOGIN_RATE_LIMITED, "发言太频繁，请稍后再试");
         }

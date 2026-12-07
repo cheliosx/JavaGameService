@@ -1,6 +1,6 @@
 package com.chelios.game.common.service;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.chelios.game.common.api.BizException;
 import com.chelios.game.common.api.ErrorCode;
 import com.chelios.game.common.entity.PlayerMail;
@@ -54,9 +54,9 @@ public class MailService {
 
     public List<PlayerMail> list(long accountId, int limit) {
         int safeLimit = Math.max(1, Math.min(limit, 100));
-        return playerMailMapper.selectList(new LambdaQueryWrapper<PlayerMail>()
-                .eq(PlayerMail::getAccountId, accountId)
-                .orderByDesc(PlayerMail::getId)
+        return playerMailMapper.selectList(new QueryWrapper<PlayerMail>()
+                .eq("account_id", accountId)
+                .orderByDesc("id")
                 .last("limit " + safeLimit));
     }
 
@@ -77,8 +77,8 @@ public class MailService {
     }
 
     public long unreadCount(long accountId) {
-        return playerMailMapper.selectCount(new LambdaQueryWrapper<PlayerMail>()
-                .eq(PlayerMail::getAccountId, accountId)
-                .eq(PlayerMail::getStatus, PlayerMail.STATUS_UNREAD));
+        return playerMailMapper.selectCount(new QueryWrapper<PlayerMail>()
+                .eq("account_id", accountId)
+                .eq("status", PlayerMail.STATUS_UNREAD));
     }
 }

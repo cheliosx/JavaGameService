@@ -8,6 +8,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.listener.ChannelTopic;
 import org.springframework.data.redis.listener.RedisMessageListenerContainer;
+import org.springframework.lang.NonNull;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -20,7 +21,7 @@ import java.util.List;
 public class CacheEvictConfig {
 
     @Bean
-    public RedisMessageListenerContainer cacheEvictContainer(RedisConnectionFactory connectionFactory,
+    public RedisMessageListenerContainer cacheEvictContainer(@NonNull RedisConnectionFactory connectionFactory,
                                                              ObjectMapper objectMapper,
                                                              List<CacheEvictListener> listeners) {
         RedisMessageListenerContainer container = new RedisMessageListenerContainer();

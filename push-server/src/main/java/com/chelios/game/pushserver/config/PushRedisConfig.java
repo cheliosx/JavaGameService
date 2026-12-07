@@ -1,14 +1,15 @@
 package com.chelios.game.pushserver.config;
 
 import com.chelios.game.common.config.GamePushProperties;
-import com.chelios.game.common.redis.RedisKeys;
 import com.chelios.game.pushserver.service.StreamConsumer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.listener.ChannelTopic;
 import org.springframework.data.redis.listener.RedisMessageListenerContainer;
+import org.springframework.lang.NonNull;
 
+import java.util.Objects;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -29,7 +30,7 @@ public class PushRedisConfig {
     }
 
     @Bean
-    public RedisMessageListenerContainer pushNotifyContainer(RedisConnectionFactory connectionFactory,
+    public RedisMessageListenerContainer pushNotifyContainer(@NonNull RedisConnectionFactory connectionFactory,
                                                              GamePushProperties properties,
                                                              StreamConsumer consumer,
                                                              ExecutorService pushPollExecutor) {
@@ -38,7 +39,7 @@ public class PushRedisConfig {
         container.setBeanName("pushNotifyContainer");
         container.addMessageListener((message, pattern) ->
                         pushPollExecutor.execute(consumer::pollOnce),
-                new ChannelTopic(properties.getNotifyChannel()));
+                new ChannelTopic(Objects.requireNonNull(properties.getNotifyChannel())));
         return container;
     }
 }

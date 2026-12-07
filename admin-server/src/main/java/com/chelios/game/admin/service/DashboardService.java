@@ -1,6 +1,6 @@
 package com.chelios.game.admin.service;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.chelios.game.admin.dto.DashboardVO;
 import com.chelios.game.common.entity.Announcement;
 import com.chelios.game.common.entity.LoginLog;
@@ -38,14 +38,14 @@ public class DashboardService {
         long roleCount = playerRoleMapper.selectCount(null);
         long serverCount = gameServerMapper.selectCount(null);
         long activeAnnouncementCount = announcementMapper.selectCount(
-                new LambdaQueryWrapper<Announcement>().eq(Announcement::getStatus, 1));
+                new QueryWrapper<Announcement>().eq("status", 1));
         long todayRegisterCount = accountMapper.selectCount(
-                new LambdaQueryWrapper<com.chelios.game.common.entity.Account>()
-                        .ge(com.chelios.game.common.entity.Account::getCreatedAt, today));
+                new QueryWrapper<com.chelios.game.common.entity.Account>()
+                        .ge("created_at", today));
         long todayLoginCount = loginLogMapper.selectCount(
-                new LambdaQueryWrapper<LoginLog>()
-                        .eq(LoginLog::getSuccess, true)
-                        .ge(LoginLog::getCreatedAt, today));
+                new QueryWrapper<LoginLog>()
+                        .eq("success", true)
+                        .ge("created_at", today));
 
         long onlineCount = 0;
         try {
@@ -58,9 +58,9 @@ public class DashboardService {
         }
 
         List<Announcement> recent = announcementMapper.selectList(
-                new LambdaQueryWrapper<Announcement>()
-                        .orderByDesc(Announcement::getPriority)
-                        .orderByDesc(Announcement::getId)
+                new QueryWrapper<Announcement>()
+                        .orderByDesc("priority")
+                        .orderByDesc("id")
                         .last("limit 5"));
 
         return new DashboardVO(accountCount, roleCount, serverCount, activeAnnouncementCount,

@@ -42,7 +42,7 @@ public final class ChannelScopes {
             return true;
         }
         return Arrays.stream(scope.split(","))
-                .map(String::trim)
+                .map(value -> value.trim())
                 .anyMatch(channelCode::equals);
     }
 }

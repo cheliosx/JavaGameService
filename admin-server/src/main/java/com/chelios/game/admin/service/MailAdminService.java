@@ -1,6 +1,6 @@
 package com.chelios.game.admin.service;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.chelios.game.admin.dto.MailAdminVO;
 import com.chelios.game.admin.dto.MailSendRequest;
@@ -28,18 +28,18 @@ public class MailAdminService {
     private final MailService mailService;
 
     public PageResult<MailAdminVO> page(int pageNo, int pageSize, Long accountId, String keyword) {
-        LambdaQueryWrapper<PlayerMail> query = new LambdaQueryWrapper<>();
+        QueryWrapper<PlayerMail> query = new QueryWrapper<>();
         if (accountId != null) {
-            query.eq(PlayerMail::getAccountId, accountId);
+            query.eq("account_id", accountId);
         }
         if (keyword != null && !keyword.isBlank()) {
-            query.like(PlayerMail::getTitle, keyword.trim());
+            query.like("title", keyword.trim());
         }
-        query.orderByDesc(PlayerMail::getId);
+        query.orderByDesc("id");
         Page<PlayerMail> page = playerMailMapper.selectPage(
                 new Page<>(Math.max(1, pageNo), Math.min(Math.max(1, pageSize), 100)), query);
 
-        List<Long> accountIds = page.getRecords().stream().map(PlayerMail::getAccountId)
+        List<Long> accountIds = page.getRecords().stream().map(mail -> mail.getAccountId())
                 .distinct().toList();
         Map<Long, Account> accounts = new HashMap<>();
         if (!accountIds.isEmpty()) {

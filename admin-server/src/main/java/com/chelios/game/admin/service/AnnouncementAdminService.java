@@ -1,6 +1,6 @@
 package com.chelios.game.admin.service;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.chelios.game.admin.dto.AnnouncementRequest;
 import com.chelios.game.common.api.BizException;
@@ -29,20 +29,20 @@ public class AnnouncementAdminService {
 
     public PageResult<Announcement> page(int pageNo, int pageSize, String keyword,
                                         Integer status, Integer type, String channel) {
-        LambdaQueryWrapper<Announcement> query = new LambdaQueryWrapper<>();
+        QueryWrapper<Announcement> query = new QueryWrapper<>();
         if (keyword != null && !keyword.isBlank()) {
-            query.like(Announcement::getTitle, keyword.trim());
+            query.like("title", keyword.trim());
         }
         if (status != null) {
-            query.eq(Announcement::getStatus, status);
+            query.eq("status", status);
         }
         if (type != null) {
-            query.eq(Announcement::getType, type);
+            query.eq("type", type);
         }
         if (channel != null && !channel.isBlank()) {
             query.apply("(channel_scope = '*' or find_in_set({0}, channel_scope))", channel.trim());
         }
-        query.orderByDesc(Announcement::getPriority).orderByDesc(Announcement::getId);
+        query.orderByDesc("priority").orderByDesc("id");
         Page<Announcement> page = announcementMapper.selectPage(
                 new Page<>(Math.max(1, pageNo), Math.min(Math.max(1, pageSize), 100)), query);
         return PageResult.of(page.getTotal(), page.getCurrent(), page.getSize(), page.getRecords());

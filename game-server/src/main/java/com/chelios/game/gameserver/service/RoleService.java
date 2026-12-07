@@ -1,6 +1,6 @@
 package com.chelios.game.gameserver.service;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.chelios.game.common.api.BizException;
 import com.chelios.game.common.api.ErrorCode;
 import com.chelios.game.common.config.GamePushProperties;
@@ -26,7 +26,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
@@ -50,9 +49,9 @@ public class RoleService {
         String name = Inputs.requireRoleName(request.name());
         GameServer server = requireOpenServer(request.serverId());
 
-        long count = playerRoleMapper.selectCount(new LambdaQueryWrapper<PlayerRole>()
-                .eq(PlayerRole::getAccountId, accountId)
-                .eq(PlayerRole::getServerId, server.getId()));
+        long count = playerRoleMapper.selectCount(new QueryWrapper<PlayerRole>()
+                .eq("account_id", accountId)
+                .eq("server_id", server.getId()));
         if (count >= roleProperties.getMaxPerServer()) {
             throw new BizException(ErrorCode.ROLE_LIMIT_EXCEEDED);
         }
@@ -82,16 +81,16 @@ public class RoleService {
     public List<RoleVO> list(long accountId, Long serverId) {
         List<PlayerRole> roles = roleCache.getList(accountId, serverId);
         if (roles == null) {
-            LambdaQueryWrapper<PlayerRole> query = new LambdaQueryWrapper<PlayerRole>()
-                    .eq(PlayerRole::getAccountId, accountId)
-                    .orderByAsc(PlayerRole::getId);
+            QueryWrapper<PlayerRole> query = new QueryWrapper<PlayerRole>()
+                    .eq("account_id", accountId)
+                    .orderByAsc("id");
             if (serverId != null) {
-                query.eq(PlayerRole::getServerId, serverId);
+                query.eq("server_id", serverId);
             }
             roles = playerRoleMapper.selectList(query);
             roleCache.putList(accountId, serverId, roles);
         }
-        Map<Long, String> serverNames = serverNames(roles.stream().map(PlayerRole::getServerId).toList());
+        Map<Long, String> serverNames = serverNames(roles.stream().map(role -> role.getServerId()).toList());
         return roles.stream()
                 .map(role -> toVO(role, serverNames.getOrDefault(role.getServerId(), "未知区服")))
                 .toList();
@@ -172,7 +171,7 @@ public class RoleService {
             return Map.of();
         }
         return gameServerMapper.selectBatchIds(serverIds.stream().distinct().toList()).stream()
-                .collect(Collectors.toMap(GameServer::getId, GameServer::getName,
+                .collect(Collectors.toMap(server -> server.getId(), server -> server.getName(),
                         (a, b) -> a, java.util.HashMap::new));
     }
 

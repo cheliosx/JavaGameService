@@ -1,6 +1,6 @@
 package com.chelios.game.admin.service;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.chelios.game.admin.dto.PlayerRoleAdminVO;
 import com.chelios.game.admin.dto.PlayerRoleUpdateRequest;
@@ -29,22 +29,22 @@ public class PlayerRoleAdminService {
     private final CacheEvictPublisher cacheEvictPublisher;
 
     public PageResult<PlayerRoleAdminVO> page(int pageNo, int pageSize, Long serverId, Long accountId, String keyword) {
-        LambdaQueryWrapper<PlayerRole> query = new LambdaQueryWrapper<>();
+        QueryWrapper<PlayerRole> query = new QueryWrapper<>();
         if (serverId != null) {
-            query.eq(PlayerRole::getServerId, serverId);
+            query.eq("server_id", serverId);
         }
         if (accountId != null) {
-            query.eq(PlayerRole::getAccountId, accountId);
+            query.eq("account_id", accountId);
         }
         if (keyword != null && !keyword.isBlank()) {
-            query.like(PlayerRole::getName, keyword.trim());
+            query.like("name", keyword.trim());
         }
-        query.orderByDesc(PlayerRole::getId);
+        query.orderByDesc("id");
         Page<PlayerRole> page = playerRoleMapper.selectPage(
                 new Page<>(Math.max(1, pageNo), Math.min(Math.max(1, pageSize), 100)), query);
 
         List<Long> accountIds = page.getRecords().stream()
-                .map(PlayerRole::getAccountId).distinct().toList();
+                .map(role -> role.getAccountId()).distinct().toList();
         Map<Long, Account> accounts = new HashMap<>();
         if (!accountIds.isEmpty()) {
             for (Account account : accountMapper.selectBatchIds(accountIds)) {

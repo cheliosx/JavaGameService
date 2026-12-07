@@ -3,19 +3,22 @@ package com.chelios.game.admin.config;
 import com.chelios.game.admin.security.AdminAuthInterceptor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.lang.NonNull;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+import java.util.Objects;
 
 @Configuration
 @RequiredArgsConstructor
 public class AdminWebConfig implements WebMvcConfigurer {
 
-    private final AdminAuthInterceptor adminAuthInterceptor;
+    private final @NonNull AdminAuthInterceptor adminAuthInterceptor;
     private final AdminProperties adminProperties;
 
     @Override
-    public void addInterceptors(InterceptorRegistry registry) {
+    public void addInterceptors(@NonNull InterceptorRegistry registry) {
         registry.addInterceptor(adminAuthInterceptor)
                 .addPathPatterns("/api/admin/**")
                 .excludePathPatterns(
@@ -25,9 +28,10 @@ public class AdminWebConfig implements WebMvcConfigurer {
     }
 
     @Override
-    public void addCorsMappings(CorsRegistry registry) {
+    public void addCorsMappings(@NonNull CorsRegistry registry) {
         registry.addMapping("/api/**")
-                .allowedOrigins(adminProperties.getCorsOrigins().toArray(String[]::new))
+                .allowedOrigins(Objects.requireNonNull(
+                        adminProperties.getCorsOrigins().toArray(String[]::new)))
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                 .allowedHeaders("*")
                 .maxAge(3600);

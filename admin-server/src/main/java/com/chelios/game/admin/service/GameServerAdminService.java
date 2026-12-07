@@ -1,6 +1,6 @@
 package com.chelios.game.admin.service;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.chelios.game.admin.dto.GameServerRequest;
 import com.chelios.game.common.api.BizException;
@@ -25,23 +25,23 @@ public class GameServerAdminService {
     private final PlayerRoleMapper playerRoleMapper;
 
     public PageResult<GameServer> page(int pageNo, int pageSize, String keyword, Integer status) {
-        LambdaQueryWrapper<GameServer> query = new LambdaQueryWrapper<>();
+        QueryWrapper<GameServer> query = new QueryWrapper<>();
         if (keyword != null && !keyword.isBlank()) {
-            query.like(GameServer::getName, keyword.trim());
+            query.like("name", keyword.trim());
         }
         if (status != null) {
-            query.eq(GameServer::getStatus, status);
+            query.eq("status", status);
         }
-        query.orderByAsc(GameServer::getSortOrder).orderByAsc(GameServer::getId);
+        query.orderByAsc("sort_order").orderByAsc("id");
         Page<GameServer> page = gameServerMapper.selectPage(
                 new Page<>(Math.max(1, pageNo), Math.min(Math.max(1, pageSize), 100)), query);
         return PageResult.of(page.getTotal(), page.getCurrent(), page.getSize(), page.getRecords());
     }
 
     public List<GameServer> listAll() {
-        return gameServerMapper.selectList(new LambdaQueryWrapper<GameServer>()
-                .orderByAsc(GameServer::getSortOrder)
-                .orderByAsc(GameServer::getId));
+        return gameServerMapper.selectList(new QueryWrapper<GameServer>()
+                .orderByAsc("sort_order")
+                .orderByAsc("id"));
     }
 
     @Transactional
@@ -66,8 +66,8 @@ public class GameServerAdminService {
 
     @Transactional
     public void delete(long id) {
-        long roleCount = playerRoleMapper.selectCount(new LambdaQueryWrapper<PlayerRole>()
-                .eq(PlayerRole::getServerId, id));
+        long roleCount = playerRoleMapper.selectCount(new QueryWrapper<PlayerRole>()
+                .eq("server_id", id));
         if (roleCount > 0) {
             throw new BizException(ErrorCode.PARAM_INVALID, "该区服已有玩家角色，不能删除，请先下线");
         }

@@ -6,9 +6,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Component;
 
+import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 
 /**
  * 推送连接令牌：游戏服签发，推送服校验。与 accessId/secret 分离，
@@ -30,9 +33,9 @@ public class PushTokenStore {
                 now + properties.getTokenTtl().toMillis());
         try {
             redisTemplate.opsForValue().set(
-                    properties.getTokenKeyPrefix() + token,
-                    objectMapper.writeValueAsString(pushToken),
-                    properties.getTokenTtl());
+                    key(token),
+                    Objects.requireNonNull(objectMapper.writeValueAsString(pushToken)),
+                    properties.getTokenTtl().toMillis(), TimeUnit.MILLISECONDS);
             return token;
         } catch (Exception e) {
             throw new IllegalStateException("签发推送令牌失败", e);
@@ -43,7 +46,7 @@ public class PushTokenStore {
         if (token == null || token.isBlank()) {
             return Optional.empty();
         }
-        String json = redisTemplate.opsForValue().get(properties.getTokenKeyPrefix() + token);
+        String json = redisTemplate.opsForValue().get(key(token));
         if (json == null) {
             return Optional.empty();
         }
@@ -62,7 +65,11 @@ public class PushTokenStore {
 
     public void revoke(String token) {
         if (token != null && !token.isBlank()) {
-            redisTemplate.delete(properties.getTokenKeyPrefix() + token);
+            redisTemplate.delete(key(token));
         }
+    }
+
+    private @NonNull String key(String token) {
+        return properties.getTokenKeyPrefix() + token;
     }
 }

@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
@@ -40,18 +41,21 @@ public class PushPublisher {
             fields.put("userId", message.userId() == null ? "" : message.userId().toString());
 
             RecordId recordId = redisTemplate.opsForStream()
-                    .add(StreamRecords.mapBacked(fields).withStreamKey(properties.getStreamKey()));
-            redisTemplate.convertAndSend(properties.getNotifyChannel(), recordId.getValue());
+                    .add(StreamRecords.mapBacked(fields)
+                            .withStreamKey(Objects.requireNonNull(properties.getStreamKey())));
+            RecordId persistedId = Objects.requireNonNull(recordId);
+            redisTemplate.convertAndSend(Objects.requireNonNull(properties.getNotifyChannel()),
+                    persistedId.getValue());
 
             if (writeCount.incrementAndGet() % 200 == 0) {
                 try {
-                    redisTemplate.opsForStream().trim(properties.getStreamKey(),
+                    redisTemplate.opsForStream().trim(Objects.requireNonNull(properties.getStreamKey()),
                             properties.getStreamMaxLen(), true);
                 } catch (Exception e) {
                     log.debug("Stream 裁剪失败（非致命）: {}", e.getMessage());
                 }
             }
-            return recordId;
+            return persistedId;
         } catch (Exception e) {
             log.error("推送写入 Redis 失败, scope={}, userId={}", message.scope(), message.userId(), e);
             throw new BizException(ErrorCode.PUSH_ERROR);

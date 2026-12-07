@@ -13,7 +13,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
+import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 
 /**
  * 登录态存取：Redis 为准，本地 Caffeine 承担高频校验（容量与 7 天过期均可配置）。
@@ -51,8 +53,8 @@ public class AccessTokenStore {
         try {
             redisTemplate.opsForValue().set(
                     RedisKeys.authToken(token.accessId()),
-                    objectMapper.writeValueAsString(token),
-                    authProperties.getTokenTtl());
+                    Objects.requireNonNull(objectMapper.writeValueAsString(token)),
+                    authProperties.getTokenTtl().toMillis(), TimeUnit.MILLISECONDS);
         } catch (Exception e) {
             throw new IllegalStateException("保存登录态失败", e);
         }

@@ -2,7 +2,6 @@ package com.chelios.game.gameserver.config;
 
 import com.chelios.game.common.api.ApiResult;
 import com.chelios.game.common.api.BizException;
-import com.chelios.game.common.api.ErrorCode;
 import com.chelios.game.common.security.GameContext;
 import com.chelios.game.gameserver.service.AccountService;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -12,6 +11,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
+import org.springframework.lang.NonNull;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
@@ -32,13 +32,15 @@ public class AccountStatusFilter extends OncePerRequestFilter {
     }
 
     @Override
-    protected boolean shouldNotFilter(HttpServletRequest request) {
+    protected boolean shouldNotFilter(@NonNull HttpServletRequest request) {
         return "OPTIONS".equalsIgnoreCase(request.getMethod())
                 || "/api/game/health".equals(request.getRequestURI());
     }
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+    protected void doFilterInternal(@NonNull HttpServletRequest request,
+                                    @NonNull HttpServletResponse response,
+                                    @NonNull FilterChain chain)
             throws ServletException, IOException {
         try {
             accountService.requireActive(GameContext.accountId());

@@ -1,6 +1,6 @@
 package com.chelios.game.admin.service;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.chelios.game.admin.dto.AccountDetailVO;
 import com.chelios.game.common.api.BizException;
@@ -26,21 +26,21 @@ public class AccountAdminService {
     private final CacheEvictPublisher cacheEvictPublisher;
 
     public PageResult<Account> page(int pageNo, int pageSize, String channel, String keyword, Integer status) {
-        LambdaQueryWrapper<Account> query = new LambdaQueryWrapper<>();
+        QueryWrapper<Account> query = new QueryWrapper<>();
         if (channel != null && !channel.isBlank()) {
-            query.eq(Account::getChannel, channel);
+            query.eq("channel", channel);
         }
         if (status != null) {
-            query.eq(Account::getStatus, status);
+            query.eq("status", status);
         }
         if (keyword != null && !keyword.isBlank()) {
             String value = keyword.trim();
             query.and(wrapper -> wrapper
-                    .like(Account::getUsername, value)
-                    .or().like(Account::getNickname, value)
-                    .or().like(Account::getExternalId, value));
+                    .like("username", value)
+                    .or().like("nickname", value)
+                    .or().like("external_id", value));
         }
-        query.orderByDesc(Account::getId);
+        query.orderByDesc("id");
         Page<Account> page = accountMapper.selectPage(new Page<>(normalizePage(pageNo), normalizeSize(pageSize)), query);
         return PageResult.of(page.getTotal(), page.getCurrent(), page.getSize(), page.getRecords());
     }
@@ -50,9 +50,9 @@ public class AccountAdminService {
         if (account == null) {
             throw new BizException(ErrorCode.NOT_FOUND, "账号不存在");
         }
-        List<PlayerRole> roles = playerRoleMapper.selectList(new LambdaQueryWrapper<PlayerRole>()
-                .eq(PlayerRole::getAccountId, accountId)
-                .orderByDesc(PlayerRole::getId));
+        List<PlayerRole> roles = playerRoleMapper.selectList(new QueryWrapper<PlayerRole>()
+                .eq("account_id", accountId)
+                .orderByDesc("id"));
         return new AccountDetailVO(account, roles);
     }
 

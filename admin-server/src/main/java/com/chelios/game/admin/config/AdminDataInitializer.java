@@ -1,6 +1,5 @@
 package com.chelios.game.admin.config;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.chelios.game.common.entity.AdminUser;
 import com.chelios.game.common.mapper.AdminUserMapper;
 import com.chelios.game.common.mapper.AdminUserRoleMapper;

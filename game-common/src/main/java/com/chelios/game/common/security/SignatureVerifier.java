@@ -10,6 +10,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
+import java.util.concurrent.TimeUnit;
 
 /**
  * 校验 X-Access-Id / X-Timestamp / X-Nonce / X-Sign 四个请求头。
@@ -64,9 +65,10 @@ public class SignatureVerifier {
         }
 
         String nonceKey = RedisKeys.authNonce(accessId, nonce);
+        Duration nonceTtl = authProperties.getNonceTtl() == null
+                ? Duration.ofMinutes(10) : authProperties.getNonceTtl();
         Boolean fresh = redisTemplate.opsForValue()
-                .setIfAbsent(nonceKey, "1", authProperties.getNonceTtl() == null
-                        ? Duration.ofMinutes(10) : authProperties.getNonceTtl());
+                .setIfAbsent(nonceKey, "1", nonceTtl.toMillis(), TimeUnit.MILLISECONDS);
         if (!Boolean.TRUE.equals(fresh)) {
             throw new BizException(ErrorCode.SIGN_REPLAYED);
         }

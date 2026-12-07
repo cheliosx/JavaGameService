@@ -7,7 +7,6 @@ import com.chelios.game.common.entity.Account;
 import com.chelios.game.common.security.AccessToken;
 import com.chelios.game.common.security.AccessTokenStore;
 import com.chelios.game.common.security.GamePrincipal;
-import com.chelios.game.common.util.Inputs;
 import com.chelios.game.common.util.RequestUtils;
 import com.chelios.game.login.dto.LoginResponse;
 import com.chelios.game.login.dto.MeResponse;

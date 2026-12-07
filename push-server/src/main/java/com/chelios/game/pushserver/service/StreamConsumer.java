@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
@@ -54,24 +55,28 @@ public class StreamConsumer {
         pollOnce();
     }
 
+    @SuppressWarnings("unchecked")
     public void pollOnce() {
         if (!pollLock.tryLock()) {
             return;
         }
         try {
+            String streamKey = Objects.requireNonNull(properties.getStreamKey());
+            String group = Objects.requireNonNull(properties.getConsumerGroup());
+            String consumer = Objects.requireNonNull(consumerName);
             StreamOperations<String, String, String> operations = redisTemplate.opsForStream();
             List<MapRecord<String, String, String>> records = operations.read(
-                    Consumer.from(properties.getConsumerGroup(), consumerName),
-                    StreamReadOptions.empty().count(50).block(Duration.ofMillis(300)),
-                    StreamOffset.create(properties.getStreamKey(), ReadOffset.lastConsumed()));
+                    Consumer.from(group, consumer),
+                    StreamReadOptions.empty().count(50)
+                            .block(Objects.requireNonNull(Duration.ofMillis(300))),
+                    StreamOffset.create(streamKey, ReadOffset.lastConsumed()));
             if (records == null || records.isEmpty()) {
                 return;
             }
             for (MapRecord<String, String, String> record : records) {
                 handle(record);
                 try {
-                    operations.acknowledge(properties.getStreamKey(),
-                            properties.getConsumerGroup(), record.getId());
+                    operations.acknowledge(streamKey, group, record.getId());
                 } catch (Exception e) {
                     log.warn("推送消息 ACK 失败, id={}", record.getId(), e);
                 }
@@ -98,14 +103,16 @@ public class StreamConsumer {
     }
 
     private void ensureGroup() {
-        byte[] key = properties.getStreamKey().getBytes(StandardCharsets.UTF_8);
+        byte[] key = Objects.requireNonNull(properties.getStreamKey())
+                .getBytes(StandardCharsets.UTF_8);
+        String group = Objects.requireNonNull(properties.getConsumerGroup());
         try {
             redisTemplate.execute((RedisCallback<Void>) connection -> {
-                connection.streamCommands().xGroupCreate(key, properties.getConsumerGroup(),
+                connection.streamCommands().xGroupCreate(Objects.requireNonNull(key), group,
                         ReadOffset.from("0"), true);
                 return null;
             });
-            log.info("已创建推送消费组: {}", properties.getConsumerGroup());
+            log.info("已创建推送消费组: {}", group);
         } catch (Exception e) {
             String message = e.getMessage() == null ? "" : e.getMessage();
             if (message.contains("BUSYGROUP")) {

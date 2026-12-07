@@ -14,6 +14,7 @@ import org.springframework.web.client.RestClientException;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * 抖音小游戏登录：code 换取 openid。
@@ -58,7 +59,7 @@ public class DouyinMiniLoginProvider implements ThirdPartyLoginProvider {
         try {
             JsonNode body = restClient.post()
                     .uri(URL)
-                    .contentType(MediaType.APPLICATION_JSON)
+                    .contentType(Objects.requireNonNull(MediaType.APPLICATION_JSON))
                     .body(payload)
                     .retrieve()
                     .body(JsonNode.class);

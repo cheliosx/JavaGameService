@@ -1,6 +1,6 @@
 package com.chelios.game.admin.service;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.chelios.game.admin.dto.AdminRoleVO;
 import com.chelios.game.common.api.BizException;
 import com.chelios.game.common.api.ErrorCode;
@@ -29,7 +29,7 @@ public class AdminRoleService {
     private final AdminAuthService adminAuthService;
 
     public List<AdminRoleVO> list() {
-        return adminRoleMapper.selectList(new LambdaQueryWrapper<AdminRole>().orderByAsc(AdminRole::getId))
+        return adminRoleMapper.selectList(new QueryWrapper<AdminRole>().orderByAsc("id"))
                 .stream()
                 .map(role -> new AdminRoleVO(role,
                         adminRolePermissionMapper.selectPermissionIds(role.getId()),
@@ -38,10 +38,10 @@ public class AdminRoleService {
     }
 
     public List<AdminPermission> permissions() {
-        return adminPermissionMapper.selectList(new LambdaQueryWrapper<AdminPermission>()
-                .orderByAsc(AdminPermission::getModule)
-                .orderByAsc(AdminPermission::getSortOrder)
-                .orderByAsc(AdminPermission::getId));
+        return adminPermissionMapper.selectList(new QueryWrapper<AdminPermission>()
+                .orderByAsc("module")
+                .orderByAsc("sort_order")
+                .orderByAsc("id"));
     }
 
     @Transactional

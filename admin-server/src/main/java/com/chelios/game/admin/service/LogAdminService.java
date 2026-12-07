@@ -1,6 +1,6 @@
 package com.chelios.game.admin.service;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.chelios.game.common.api.PageResult;
 import com.chelios.game.common.entity.AdminOperationLog;
@@ -18,23 +18,23 @@ public class LogAdminService {
 
     public PageResult<AdminOperationLog> page(int pageNo, int pageSize, String module,
                                               String keyword, LocalDateTime start, LocalDateTime end) {
-        LambdaQueryWrapper<AdminOperationLog> query = new LambdaQueryWrapper<>();
+        QueryWrapper<AdminOperationLog> query = new QueryWrapper<>();
         if (module != null && !module.isBlank()) {
-            query.eq(AdminOperationLog::getModule, module.trim());
+            query.eq("module", module.trim());
         }
         if (keyword != null && !keyword.isBlank()) {
             String value = keyword.trim();
-            query.and(wrapper -> wrapper.like(AdminOperationLog::getUsername, value)
-                    .or().like(AdminOperationLog::getAction, value)
-                    .or().like(AdminOperationLog::getDetail, value));
+            query.and(wrapper -> wrapper.like("username", value)
+                    .or().like("action", value)
+                    .or().like("detail", value));
         }
         if (start != null) {
-            query.ge(AdminOperationLog::getCreatedAt, start);
+            query.ge("created_at", start);
         }
         if (end != null) {
-            query.le(AdminOperationLog::getCreatedAt, end);
+            query.le("created_at", end);
         }
-        query.orderByDesc(AdminOperationLog::getId);
+        query.orderByDesc("id");
         Page<AdminOperationLog> page = operationLogMapper.selectPage(
                 new Page<>(Math.max(1, pageNo), Math.min(Math.max(1, pageSize), 100)), query);
         return PageResult.of(page.getTotal(), page.getCurrent(), page.getSize(), page.getRecords());

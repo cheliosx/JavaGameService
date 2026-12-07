@@ -20,10 +20,10 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 
 /**
  * 后台认证：登录、权限快照加载、令牌注销、修改密码。
@@ -87,7 +87,7 @@ public class AdminAuthService {
         long ttl = expiresAt - System.currentTimeMillis();
         if (ttl > 0) {
             redisTemplate.opsForValue().set(RedisKeys.ADMIN_TOKEN_BLACKLIST_PREFIX + jti,
-                    "1", Duration.ofMillis(ttl));
+                    "1", ttl, TimeUnit.MILLISECONDS);
         }
     }
 
@@ -125,8 +125,8 @@ public class AdminAuthService {
                 user.getId(),
                 user.getUsername(),
                 user.getRealName(),
-                roles.stream().map(AdminRole::getCode).toList(),
-                roles.stream().map(AdminRole::getName).toList(),
+                roles.stream().map(role -> role.getCode()).toList(),
+                roles.stream().map(role -> role.getName()).toList(),
                 Set.copyOf(permissions));
     }
 

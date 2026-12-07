@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * 推送投递：
@@ -32,7 +33,8 @@ public class PushDispatcher {
     public void dispatch(PushMessage message) {
         String frame;
         try {
-            frame = objectMapper.writeValueAsString(Map.of("cmd", "push", "data", message));
+            frame = Objects.requireNonNull(
+                    objectMapper.writeValueAsString(Map.of("cmd", "push", "data", message)));
         } catch (Exception e) {
             log.warn("推送消息序列化失败: {}", message, e);
             return;
