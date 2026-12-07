@@ -1,0 +1,8 @@
+# 本地联调：允许 mock_ 开头的第三方 code 直接登录，生产环境禁止使用该 profile
+game:
+  login:
+    mock-enabled: true
+
+logging:
+  level:
+    com.chelios.game: debug

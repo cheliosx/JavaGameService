@@ -1,0 +1,58 @@
+package com.chelios.game.admin.security;
+
+import com.chelios.game.admin.service.AdminAuthService;
+import com.chelios.game.common.api.BizException;
+import com.chelios.game.common.api.ErrorCode;
+import io.jsonwebtoken.Claims;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+import org.springframework.web.servlet.HandlerInterceptor;
+
+/**
+ * 解析 Bearer Token → 校验黑名单 → 加载权限快照 → 写入 AdminContext。
+ */
+@Component
+@RequiredArgsConstructor
+public class AdminAuthInterceptor implements HandlerInterceptor {
+
+    private final JwtService jwtService;
+    private final AdminAuthService authService;
+
+    @Override
+    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
+        if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
+            return true;
+        }
+        String header = request.getHeader("Authorization");
+        if (header == null || !header.startsWith("Bearer ")) {
+            throw new BizException(ErrorCode.ADMIN_TOKEN_INVALID);
+        }
+        String token = header.substring(7).trim();
+        Claims claims;
+        try {
+            claims = jwtService.parse(token);
+        } catch (Exception e) {
+            throw new BizException(ErrorCode.ADMIN_TOKEN_INVALID);
+        }
+        String jti = claims.getId();
+        if (jti == null || authService.isBlacklisted(jti)) {
+            throw new BizException(ErrorCode.ADMIN_TOKEN_INVALID);
+        }
+        long userId;
+        try {
+            userId = Long.parseLong(claims.getSubject());
+        } catch (NumberFormatException e) {
+            throw new BizException(ErrorCode.ADMIN_TOKEN_INVALID);
+        }
+        AdminContext.set(authService.profile(userId));
+        return true;
+    }
+
+    @Override
+    public void afterCompletion(HttpServletRequest request, HttpServletResponse response,
+                                Object handler, Exception ex) {
+        AdminContext.clear();
+    }
+}

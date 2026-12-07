@@ -1,0 +1,84 @@
+server:
+  port: ${ADMIN_PORT:8084}
+  shutdown: graceful
+
+spring:
+  application:
+    name: admin-server
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:172.20.245.25}:${MYSQL_PORT:3306}/${MYSQL_DB:chelios}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true
+    username: ${MYSQL_USER:chelios}
+    password: ${MYSQL_PASSWORD:123456}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 5000
+  data:
+    redis:
+      host: ${REDIS_HOST:172.20.245.25}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:123456}
+      database: ${REDIS_DB:0}
+      timeout: 3s
+      lettuce:
+        pool:
+          max-active: 32
+          max-idle: 16
+          min-idle: 4
+          max-wait: 2s
+  jackson:
+    time-zone: Asia/Shanghai
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+
+game:
+  admin:
+    jwt-secret: ${ADMIN_JWT_SECRET:chelios-game-admin-secret-please-change-in-production-2026}
+    issuer: chelios-game-admin
+    token-ttl: 8h
+    cors-origins: ${ADMIN_CORS_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}
+    default-username: admin
+    default-password: ${ADMIN_DEFAULT_PASSWORD:Admin@123}
+  cache:
+    record-stats: true
+    common:
+      maximum-size: 5000
+      expire-after-write: 10m
+    user:
+      maximum-size: 100000
+      expire-after-write: 7d
+    role:
+      maximum-size: 200000
+      expire-after-write: 7d
+  push:
+    stream-key: push:stream
+    notify-channel: push:notify
+    stream-max-len: 100000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  file:
+    name: logs/admin-server.log
+  level:
+    com.chelios.game: info
+    org.springframework.web: warn

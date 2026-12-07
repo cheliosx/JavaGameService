@@ -25,7 +25,12 @@ replay_pid*
 
 # Build output
 target/
+node_modules/
 *.iml
+*.original
+
+# Runtime
+logs/
 
 # IDE
 .idea/
