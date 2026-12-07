@@ -8,6 +8,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+/**
+ * 登录服公告领域服务，按渠道和生效窗口筛选公告并转换为视图对象。
+ */
 @Service
 @RequiredArgsConstructor
 public class AnnouncementService {

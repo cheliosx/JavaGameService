@@ -14,6 +14,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/**
+ * 游戏服邮件接口，提供邮件列表、未读统计与标记已读。
+ */
 @RestController
 @RequestMapping("/api/game/mail")
 @RequiredArgsConstructor

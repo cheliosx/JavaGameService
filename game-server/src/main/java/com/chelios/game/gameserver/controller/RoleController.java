@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 角色相关接口，全部经过签名过滤器。
+ * 角色接口，提供角色创建、列表、详情、进入游戏、注销与连通性探测。
  */
 @RestController
 @RequestMapping("/api/game/role")

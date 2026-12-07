@@ -19,6 +19,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 邮件管理领域服务，负责后台邮件发送与发送记录聚合查询。
+ */
 @Service
 @RequiredArgsConstructor
 public class MailAdminService {

@@ -8,6 +8,9 @@ import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
+/**
+ * 角色-权限关联表 {@code t_admin_role_permission} 的 Mapper，维护角色与权限点的绑定关系。
+ */
 @Mapper
 public interface AdminRolePermissionMapper {
 

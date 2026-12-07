@@ -12,6 +12,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/**
+ * 登录服区服接口，按渠道返回可见区服列表。
+ */
 @RestController
 @RequestMapping("/api/servers")
 @RequiredArgsConstructor

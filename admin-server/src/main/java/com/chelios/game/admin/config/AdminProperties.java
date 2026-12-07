@@ -6,6 +6,9 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import java.time.Duration;
 import java.util.List;
 
+/**
+ * 后台配置项，涵盖 JWT 密钥与有效期、跨域来源、默认管理员账号等设置。
+ */
 @Data
 @ConfigurationProperties(prefix = "game.admin")
 public class AdminProperties {

@@ -9,7 +9,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 后台管理员账号。
+ * 后台管理员账号实体，保存登录凭证、账号状态与最近登录信息。
  */
 @Data
 @TableName("t_admin_user")

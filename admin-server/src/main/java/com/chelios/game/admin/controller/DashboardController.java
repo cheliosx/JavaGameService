@@ -9,6 +9,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * 运营仪表盘接口，汇总账号、角色、区服、公告与在线数据。
+ */
 @RestController
 @RequestMapping("/api/admin")
 @RequiredArgsConstructor

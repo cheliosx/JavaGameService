@@ -4,6 +4,9 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
+/**
+ * 后台邮件发送请求参数，包含账号、区服、邮件类型、标题与内容。
+ */
 public record MailSendRequest(
         @NotNull(message = "账号ID不能为空") Long accountId,
         Long serverId,

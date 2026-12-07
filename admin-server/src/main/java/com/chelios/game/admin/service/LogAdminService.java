@@ -10,6 +10,9 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 
+/**
+ * 操作日志查询服务，按模块、关键字与时间范围检索后台审计记录。
+ */
 @Service
 @RequiredArgsConstructor
 public class LogAdminService {

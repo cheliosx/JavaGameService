@@ -12,6 +12,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/**
+ * 登录服公告接口，按渠道与生效时间向客户端返回可见公告。
+ */
 @RestController
 @RequestMapping("/api/announcements")
 @RequiredArgsConstructor

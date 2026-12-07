@@ -21,6 +21,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * 后台管理员接口，提供管理员分页、创建、编辑、删除与重置密码。
+ */
 @RestController
 @RequestMapping("/api/admin/admin-users")
 @RequiredArgsConstructor

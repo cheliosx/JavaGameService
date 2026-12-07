@@ -8,6 +8,9 @@ import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
+/**
+ * 公告表 {@code t_announcement} 的 Mapper，提供公告 CRUD 与按渠道、有效期检索能力。
+ */
 @Mapper
 public interface AnnouncementMapper extends BaseMapper<Announcement> {
 

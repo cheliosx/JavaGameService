@@ -8,6 +8,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+/**
+ * 登录服区服领域服务，按渠道范围过滤区服并输出客户端视图。
+ */
 @Service
 @RequiredArgsConstructor
 public class ServerListService {

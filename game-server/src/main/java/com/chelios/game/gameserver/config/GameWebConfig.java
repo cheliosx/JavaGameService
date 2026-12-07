@@ -10,6 +10,9 @@ import org.springframework.context.annotation.Configuration;
 
 import java.util.List;
 
+/**
+ * 游戏服 Web 配置，注册签名校验过滤器与全局账号状态过滤器。
+ */
 @Configuration
 public class GameWebConfig {
 

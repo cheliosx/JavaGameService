@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 
 /**
- * 解析 Bearer Token → 校验黑名单 → 加载权限快照 → 写入 AdminContext。
+ * 后台请求鉴权拦截器，负责 Bearer Token 校验、注销黑名单检查、权限快照加载与请求上下文写入。
  */
 @Component
 @RequiredArgsConstructor

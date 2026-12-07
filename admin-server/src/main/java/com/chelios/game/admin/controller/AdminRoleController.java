@@ -18,6 +18,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/**
+ * 后台角色接口，提供角色列表、权限点查询与角色权限配置。
+ */
 @RestController
 @RequestMapping("/api/admin")
 @RequiredArgsConstructor

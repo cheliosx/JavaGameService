@@ -17,6 +17,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+/**
+ * 区服管理领域服务，负责区服 CRUD、渠道范围归一化与删除前角色校验。
+ */
 @Service
 @RequiredArgsConstructor
 public class GameServerAdminService {

@@ -2,6 +2,9 @@ package com.chelios.game.admin.dto;
 
 import java.time.LocalDateTime;
 
+/**
+ * 后台角色视图对象，聚合角色属性与所属账号信息。
+ */
 public record PlayerRoleAdminVO(
         Long id,
         Long accountId,

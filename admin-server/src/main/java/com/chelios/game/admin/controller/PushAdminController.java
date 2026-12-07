@@ -13,6 +13,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * 推送管理接口，提供全服推送与按账号定向推送。
+ */
 @RestController
 @RequestMapping("/api/admin/push")
 @RequiredArgsConstructor

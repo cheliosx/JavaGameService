@@ -6,7 +6,7 @@ import java.util.HexFormat;
 import java.util.regex.Pattern;
 
 /**
- * 通用输入校验与脱敏工具。
+ * 通用输入校验与脱敏工具，约束用户名、密码、角色名等外部输入。
  */
 public final class Inputs {
 

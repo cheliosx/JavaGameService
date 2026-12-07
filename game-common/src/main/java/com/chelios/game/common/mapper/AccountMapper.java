@@ -6,6 +6,9 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
+/**
+ * 账号表 {@code t_account} 的 MyBatis-Plus Mapper，提供账号 CRUD 与按渠道标识查询能力。
+ */
 @Mapper
 public interface AccountMapper extends BaseMapper<Account> {
 

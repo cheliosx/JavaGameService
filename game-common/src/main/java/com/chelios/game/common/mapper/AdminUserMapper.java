@@ -8,6 +8,9 @@ import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
+/**
+ * 后台管理员表 {@code t_admin_user} 的 Mapper，提供管理员 CRUD、按用户名查询及角色与权限聚合查询。
+ */
 @Mapper
 public interface AdminUserMapper extends BaseMapper<AdminUser> {
 

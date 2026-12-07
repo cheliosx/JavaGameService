@@ -19,6 +19,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.Map;
 
+/**
+ * 公告管理领域服务，负责公告 CRUD、渠道范围校验与上线推送。
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor

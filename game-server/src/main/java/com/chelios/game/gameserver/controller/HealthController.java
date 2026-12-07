@@ -7,6 +7,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Map;
 
+/**
+ * 游戏服健康检查接口，用于存活探测与网关探活。
+ */
 @RestController
 @RequestMapping("/api/game")
 public class HealthController {

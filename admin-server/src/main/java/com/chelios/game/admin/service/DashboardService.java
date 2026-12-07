@@ -19,6 +19,9 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * 运营仪表盘领域服务，聚合账号、角色、区服、登录与在线指标。
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor

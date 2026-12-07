@@ -10,6 +10,9 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.util.Objects;
 
+/**
+ * 后台 Web 配置，注册管理员鉴权拦截器并配置跨域访问策略。
+ */
 @Configuration
 @RequiredArgsConstructor
 public class AdminWebConfig implements WebMvcConfigurer {

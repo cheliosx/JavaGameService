@@ -2,6 +2,9 @@ package com.chelios.game.gameserver.dto;
 
 import java.time.LocalDateTime;
 
+/**
+ * 角色视图对象，承载角色基础属性、货币、状态与登录时间。
+ */
 public record RoleVO(
         Long id,
         Long accountId,

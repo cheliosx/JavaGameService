@@ -19,6 +19,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * 公告管理接口，提供公告分页、新建、编辑、上下线与删除。
+ */
 @RestController
 @RequestMapping("/api/admin/announcements")
 @RequiredArgsConstructor

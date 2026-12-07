@@ -18,6 +18,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Map;
 
+/**
+ * 邮件管理接口，提供邮件发送与发送记录分页查询。
+ */
 @RestController
 @RequestMapping("/api/admin/mails")
 @RequiredArgsConstructor

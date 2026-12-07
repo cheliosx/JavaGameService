@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 下拉选项与健康检查。
+ * 后台元数据接口，提供渠道、管理员角色、区服等下拉选项与健康检查。
  */
 @RestController
 @RequestMapping("/api/admin/meta")

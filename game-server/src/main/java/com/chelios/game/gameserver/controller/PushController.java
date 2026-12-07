@@ -12,6 +12,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * 游戏服聊天接口，处理世界频道与私聊消息并写入推送队列。
+ */
 @RestController
 @RequestMapping("/api/game/push")
 @RequiredArgsConstructor

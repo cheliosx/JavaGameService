@@ -8,6 +8,9 @@ import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
+/**
+ * 区服表 {@code t_game_server} 的 Mapper，提供区服 CRUD 与按渠道可见范围查询。
+ */
 @Mapper
 public interface GameServerMapper extends BaseMapper<GameServer> {
 

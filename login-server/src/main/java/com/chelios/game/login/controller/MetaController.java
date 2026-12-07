@@ -10,6 +10,9 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 登录服元数据接口，输出渠道字典与健康状态。
+ */
 @RestController
 @RequestMapping("/api/meta")
 public class MetaController {

@@ -21,6 +21,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/**
+ * 区服管理接口，提供区服分页、新建、编辑与删除。
+ */
 @RestController
 @RequestMapping("/api/admin/servers")
 @RequiredArgsConstructor

@@ -3,7 +3,7 @@ package com.chelios.game.common.util;
 import jakarta.servlet.http.HttpServletRequest;
 
 /**
- * HTTP 请求工具。
+ * HTTP 请求辅助工具，提供客户端 IP 解析等通用能力。
  */
 public final class RequestUtils {
 

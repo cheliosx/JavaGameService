@@ -14,6 +14,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDateTime;
 
+/**
+ * 操作日志接口，提供后台审计日志的分页检索。
+ */
 @RestController
 @RequestMapping("/api/admin/operation-logs")
 @RequiredArgsConstructor

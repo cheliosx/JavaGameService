@@ -18,6 +18,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * 账号管理接口，提供账号分页查询、详情查看与封禁、解封、禁用操作。
+ */
 @RestController
 @RequestMapping("/api/admin/accounts")
 @RequiredArgsConstructor

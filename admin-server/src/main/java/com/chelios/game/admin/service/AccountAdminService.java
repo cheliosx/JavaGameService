@@ -17,6 +17,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+/**
+ * 账号管理领域服务，负责账号检索、详情聚合与状态变更，并广播缓存失效。
+ */
 @Service
 @RequiredArgsConstructor
 public class AccountAdminService {

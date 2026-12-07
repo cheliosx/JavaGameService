@@ -13,6 +13,9 @@ import org.springframework.web.client.RestClient;
 
 import java.util.List;
 
+/**
+ * 登录服 Web 配置，注册密码编码器、第三方 HTTP 客户端与签名过滤器。
+ */
 @Configuration
 public class LoginWebConfig {
 

@@ -19,6 +19,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * 登录服认证接口，提供注册、密码登录、第三方登录、当前账号、刷新与注销。
+ */
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor

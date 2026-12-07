@@ -20,6 +20,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 角色管理领域服务，负责角色检索、属性调整与角色、账号缓存失效。
+ */
 @Service
 @RequiredArgsConstructor
 public class PlayerRoleAdminService {

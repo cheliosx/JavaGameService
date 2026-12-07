@@ -16,6 +16,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+/**
+ * 后台角色领域服务，负责角色查询、权限点读取与角色权限配置。
+ */
 @Service
 @RequiredArgsConstructor
 public class AdminRoleService {

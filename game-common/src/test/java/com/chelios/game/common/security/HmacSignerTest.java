@@ -7,6 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * HMAC 签名单元测试，覆盖规范化字符串、签名验证与防篡改场景。
+ */
 class HmacSignerTest {
 
     private static final String SECRET = "test-secret-please-keep-private";

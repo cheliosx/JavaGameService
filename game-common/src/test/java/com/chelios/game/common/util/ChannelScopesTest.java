@@ -7,6 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * 渠道范围工具单元测试，覆盖归一化、去重、别名与渠道可见性判断。
+ */
 class ChannelScopesTest {
 
     @Test

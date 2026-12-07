@@ -8,7 +8,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 后台操作审计日志。
+ * 后台操作审计日志实体，记录操作人、模块、动作、请求参数与来源 IP。
  */
 @Data
 @TableName("t_admin_operation_log")

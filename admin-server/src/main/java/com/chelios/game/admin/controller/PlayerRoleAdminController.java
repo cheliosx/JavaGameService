@@ -16,6 +16,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * 角色管理接口，提供角色分页查询与等级、货币、状态调整。
+ */
 @RestController
 @RequestMapping("/api/admin/player-roles")
 @RequiredArgsConstructor

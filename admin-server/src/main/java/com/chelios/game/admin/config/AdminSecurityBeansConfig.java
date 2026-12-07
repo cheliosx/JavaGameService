@@ -6,7 +6,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 /**
- * 独立配置，避免与依赖 AuthService 的 WebMvcConfigurer 形成循环依赖。
+ * 后台安全基础 Bean 配置，提供 BCrypt 密码编码器，并与 Web 配置解耦以避免循环依赖。
  */
 @Configuration
 public class AdminSecurityBeansConfig {

@@ -19,6 +19,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * 后台认证接口，提供管理员登录、注销、当前账号与修改密码。
+ */
 @RestController
 @RequestMapping("/api/admin/auth")
 @RequiredArgsConstructor

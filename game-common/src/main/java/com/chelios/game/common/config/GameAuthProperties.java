@@ -7,7 +7,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import java.time.Duration;
 
 /**
- * 登录态与签名相关配置。
+ * 登录态与请求签名配置，定义访问凭证、防重放随机串及本地缓存有效期。
  */
 @Getter
 @Setter
