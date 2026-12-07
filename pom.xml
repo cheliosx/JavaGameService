@@ -15,28 +15,11 @@
         <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-
-        <!-- 最新稳定版，见 https://central.sonatype.com/artifact/com.iohao.game/run-one-netty -->
-        <ioGame.version>21.28</ioGame.version>
         <junit.version>5.10.2</junit.version>
         <slf4j.version>2.0.13</slf4j.version>
     </properties>
 
     <dependencies>
-        <!-- ioGame 一体化启动包：内含对外服(Netty) + 游戏网关 + 业务框架 -->
-        <dependency>
-            <groupId>com.iohao.game</groupId>
-            <artifactId>run-one-netty</artifactId>
-            <version>${ioGame.version}</version>
-        </dependency>
-
-        <!-- 模拟客户端，仅测试使用 -->
-        <dependency>
-            <groupId>com.iohao.game</groupId>
-            <artifactId>light-client</artifactId>
-            <version>${ioGame.version}</version>
-            <scope>test</scope>
-        </dependency>
 
         <dependency>
             <groupId>org.slf4j</groupId>
