@@ -32,7 +32,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 角色领域服务单元测试，覆盖建号、角色上限、重名、列表缓存与角色登录。
+ * 角色领域服务单元测试，覆盖建号、一账号一区服一角色、重名、列表缓存与角色登录。
  */
 @ExtendWith(MockitoExtension.class)
 class RoleServiceTest {
@@ -59,7 +59,6 @@ class RoleServiceTest {
     @BeforeEach
     void setUp() {
         GameRoleProperties roleProperties = new GameRoleProperties();
-        roleProperties.setMaxPerServer(2);
         roleProperties.setInitialGold(500);
         GamePushProperties pushProperties = new GamePushProperties();
         pushProperties.setWsUrl("ws://127.0.0.1:8083/ws");
@@ -90,13 +89,13 @@ class RoleServiceTest {
     }
 
     @Test
-    void createShouldRejectWhenLimitReached() {
+    void createShouldRejectWhenAccountAlreadyHasRoleOnServer() {
         when(gameServerMapper.selectById(1L)).thenReturn(server);
-        when(playerRoleMapper.selectCount(any())).thenReturn(2L);
+        when(playerRoleMapper.selectCount(any())).thenReturn(1L);
 
         BizException error = assertThrows(BizException.class,
                 () -> roleService.create(7L, new CreateRoleRequest(1L, "测试角色", "")));
-        assertEquals(ErrorCode.ROLE_LIMIT_EXCEEDED, error.getErrorCode());
+        assertEquals(ErrorCode.ROLE_ALREADY_EXISTS, error.getErrorCode());
     }
 
     @Test
@@ -108,6 +107,17 @@ class RoleServiceTest {
         BizException error = assertThrows(BizException.class,
                 () -> roleService.create(7L, new CreateRoleRequest(1L, "测试角色", "")));
         assertEquals(ErrorCode.ROLE_NAME_EXISTS, error.getErrorCode());
+    }
+
+    @Test
+    void concurrentDuplicateShouldReportRoleAlreadyExists() {
+        when(gameServerMapper.selectById(1L)).thenReturn(server);
+        when(playerRoleMapper.selectCount(any())).thenReturn(0L, 1L);
+        when(playerRoleMapper.insert(any())).thenThrow(new DuplicateKeyException("uk_account_server"));
+
+        BizException error = assertThrows(BizException.class,
+                () -> roleService.create(7L, new CreateRoleRequest(1L, "测试角色", "")));
+        assertEquals(ErrorCode.ROLE_ALREADY_EXISTS, error.getErrorCode());
     }
 
     @Test

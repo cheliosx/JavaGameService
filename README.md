@@ -52,10 +52,11 @@ Redis  172.20.245.25:6379  密码 123456  DB 0
 CREATE DATABASE IF NOT EXISTS chelios DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 ```
 
-表结构与种子数据在 `login-server/src/main/resources/db/migration`：
+表结构与种子数据在 `game-common/src/main/resources/db/migration`：
 
 - `V1__init_schema.sql`：账号、区服、公告、角色、邮件、后台 RBAC、日志等 12 张表
 - `V2__seed_data.sql`：四个后台角色、22 个权限点、示例区服与公告
+- `V3__unique_role_per_account_server.sql`：为角色表增加 `(account_id, server_id)` 唯一索引，数据库层保证一账号一区服一角色
 
 ### 2.2 构建
 
@@ -69,15 +70,15 @@ mvn clean package -DskipTests
 mvn test
 ```
 
-当前共 **127 项单元测试**，全部基于 JUnit 5 + Mockito + Spring Mock，不依赖 MySQL 或 Redis，可在干净环境直接运行：
+当前共 **138 项单元测试**，全部基于 JUnit 5 + Mockito + Spring Mock，不依赖 MySQL 或 Redis，可在干净环境直接运行：
 
 | 模块 | 测试数 | 覆盖重点 |
 | --- | --- | --- |
 | `game-common` | 34 | HMAC 签名、请求过滤器、输入校验、渠道范围、凭证与推送模型 |
 | `login-server` | 24 | 注册、密码登录、刷新、第三方渠道路由、登录限流、区服/公告 |
-| `game-server` | 21 | 建角、角色上限、角色登录、邮件、世界频道/私聊、账号封禁过滤 |
+| `game-server` | 22 | 建角、一账号一区服一角色、角色登录、邮件、世界频道/私聊、账号封禁过滤 |
 | `push-server` | 19 | 连接注册表、离线消息、推送投递、令牌鉴权、在线人数上报 |
-| `admin-server` | 29 | 后台认证、管理员保护、公告上线、区服删除、推送白名单、角色权限 |
+| `admin-server` | 39 | 后台认证、管理员保护、公告上线、区服删除、推送白名单、角色权限、初始化向导、服务监控 |
 
 
 前端单独构建（后端首次启动前可先执行，后台页面才会内置）：
@@ -88,9 +89,28 @@ npm install
 npm run build
 ```
 
-### 2.3 启动顺序
+### 2.3 首次启动：后台初始化向导
 
-Flyway 由登录服执行，请先启动登录服，再启动其他服务：
+首次部署不需要预先准备数据库表，按以下顺序启动：
+
+```bash
+java -jar admin-server/target/admin-server.jar
+```
+
+没有 `config/.initialized` 时，admin-server 自动进入 setup 模式：
+
+1. 控制台会打印一次性初始化令牌
+2. 浏览器打开 `http://127.0.0.1:8084/#/setup`
+3. 填写管理员账号密码、MySQL、Redis、SMTP 告警邮箱和服务 jar 路径
+4. 可先测试 MySQL / Redis / 邮件连接
+5. 提交后自动建库、执行 Flyway、创建管理员并写入 `config/bootstrap.yml`
+6. 重启一次 admin-server，进入正常登录页
+
+初始化配置包含数据库与 SMTP 密码，`config/` 已加入 `.gitignore`，请勿提交。
+
+### 2.4 正常启动顺序
+
+完成初始化后，可在后台“服务监控”页启动登录服、游戏服、推送服；也可以手动启动：
 
 ```bash
 java -jar login-server/target/login-server.jar
@@ -99,19 +119,15 @@ java -jar push-server/target/push-server.jar
 java -jar admin-server/target/admin-server.jar
 ```
 
+登录服会比较快执行 Flyway；后台初始化时已经执行过迁移，重复启动不会重复建表。
+
 本地联调如需使用 `mock_` 开头的微信 / 抖音 code 直接登录：
 
 ```bash
 java -jar login-server/target/login-server.jar --spring.profiles.active=dev
 ```
 
-后台地址 `http://127.0.0.1:8084`，首次启动会自动创建管理员：
-
-```
-admin / Admin@123
-```
-
-> 上线前请务必修改默认密码，并通过 `ADMIN_JWT_SECRET` 覆盖 JWT 密钥。
+后台管理员账号由初始化向导创建。通过服务监控页托管本机服务后，可监控登录服、游戏服、推送服状态，并在异常/恢复时发送邮件。
 
 健康检查：
 
@@ -138,7 +154,7 @@ curl http://127.0.0.1:8084/api/admin/meta/health
 | `ACCESS_TOKEN_TTL` | `7d` | accessId + secret 有效期 |
 | `PUSH_WS_URL` | `ws://127.0.0.1:8083/ws` | 角色登录返回给客户端的推送地址 |
 | `ADMIN_JWT_SECRET` | 内置开发密钥 | 生产必须覆盖（至少 32 字节） |
-| `ADMIN_DEFAULT_PASSWORD` | `Admin@123` | 首次创建管理员的密码 |
+| `ADMIN_DEFAULT_PASSWORD` | `Admin@123` | 旧版空库回退密码；初始化向导创建管理员时不使用 |
 | `WECHAT_APP_ID` / `WECHAT_SECRET` | 空 | 微信小游戏登录 |
 | `DOUYIN_APP_ID` / `DOUYIN_SECRET` | 空 | 抖音小游戏登录 |
 | `GOOGLE_CLIENT_ID` / `APPLE_BUNDLE_ID` | 空 | 预留渠道 |
@@ -274,7 +290,7 @@ function signedHeaders(method, pathWithQuery, accessId, secret) {
 }
 ```
 
-业务规则：角色名区服内唯一、每账号每区服最多 4 个角色（`game.role.max-per-server`）、新角色初始 1000 金币并收到新手邮件。
+业务规则：角色名区服内唯一、**每个账号在每个区服只能创建一个角色**（服务层校验 + 数据库唯一索引 `uk_account_server` 兜底）、新角色初始 1000 金币并收到新手邮件。
 
 ---
 
@@ -337,7 +353,7 @@ ws://host:8083/ws?token=<pushToken>
 
 ## 7. 运营后台（8084）
 
-首次启动自动创建 `admin / Admin@123`，登录后可管理：
+首次启动通过初始化向导设置管理员账号，登录后可管理：
 
 - 仪表盘：账号 / 角色 / 区服 / 公告 / 今日登录 / 在线人数
 - 公告：按渠道、类型、时间窗配置，上线时全渠道公告会推送
@@ -349,6 +365,7 @@ ws://host:8083/ws?token=<pushToken>
 - 管理员：创建、编辑、禁用、重置密码、分配角色
 - 角色权限：可视化配置权限点（超级管理员固定全部权限）
 - 操作日志：登录、封禁、公告、推送、邮件等全量审计
+- 服务监控：本机启动/停止/重启登录服、游戏服、推送服，健康检查与邮件告警
 
 | 角色 | 权限范围 |
 | --- | --- |
@@ -358,6 +375,19 @@ ws://host:8083/ws?token=<pushToken>
 | 客服 `CS` | 仪表盘、公告查看、账号查看、角色查看、发送邮件 |
 
 权限点由 `t_admin_permission` 维护，接口用 `@RequirePermission` 声明，前端菜单按权限过滤。
+
+### 服务监控与进程托管
+
+初始化完成后，后台新增“服务监控”页：
+
+- 通过 `ProcessBuilder` 在本机启动 / 停止 / 重启登录服、游戏服、推送服
+- 启动子进程时自动注入初始化向导配置的 MySQL / Redis 环境变量
+- 每 15 秒检查 `/api/meta/health`、`/api/game/health`、推送服 Actuator
+- 连续失败达到阈值后发送告警邮件，恢复后发送恢复邮件
+- 外部启动的服务显示为“外部运行”，不会被重复启动；停止/重启需使用原启动方式
+- 服务日志写入 `logs/managed-{service}.log`，PID 写入 `logs/pids/`
+
+进程托管只适用于单机部署。生产环境若使用 systemd、Docker 或 K8s，建议保留监控与邮件告警，将启动/停止改为对应的运维命令。
 
 ---
 
@@ -416,7 +446,7 @@ ws://host:8083/ws?token=<pushToken>
 
 ## 11. 已验证项
 
-- 单元测试 127 项通过：覆盖签名/过滤器、登录编排、角色与邮件、推送投递、后台 RBAC 与管理规则
+- 单元测试 138 项通过：覆盖签名/过滤器、登录编排、角色与邮件、推送投递、后台 RBAC、初始化向导、服务监控与管理规则
 - 登录服：注册、密码登录、签名 `/api/auth/me`、HTTP/2 协商
 - 渠道筛选：微信渠道不返回抖音专服；公告按渠道与时间过滤
 - 游戏服：签名建角、角色列表、角色登录、世界频道、状态码 40300 全局封禁

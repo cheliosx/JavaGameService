@@ -16,6 +16,7 @@ const allMenus = [
   { path: '/player-roles', title: '角色管理', icon: 'Avatar', perm: 'player:view' },
   { path: '/push', title: '推送中心', icon: 'Promotion', perm: 'push:send' },
   { path: '/mails', title: '邮件管理', icon: 'Message', perm: 'mail:send' },
+  { path: '/monitor', title: '服务监控', icon: 'Monitor', perm: 'dashboard:view' },
   { path: '/admin-users', title: '管理员', icon: 'UserFilled', perm: 'admin:user:view' },
   { path: '/admin-roles', title: '角色权限', icon: 'Lock', perm: 'admin:role:view' },
   { path: '/logs', title: '操作日志', icon: 'Document', perm: 'log:view' }

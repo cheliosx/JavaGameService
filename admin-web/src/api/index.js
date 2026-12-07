@@ -71,3 +71,13 @@ export const metaApi = {
   servers: () => http.get('/meta/servers'),
   adminRoles: () => http.get('/meta/admin-roles')
 }
+
+export const controlApi = {
+  status: () => http.get('/control/status'),
+  start: (name) => http.post(`/control/${name}/start`),
+  stop: (name) => http.post(`/control/${name}/stop`),
+  restart: (name) => http.post(`/control/${name}/restart`),
+  startAll: () => http.post('/control/start-all'),
+  stopAll: () => http.post('/control/stop-all'),
+  testEmail: () => http.post('/control/email/test')
+}

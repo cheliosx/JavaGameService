@@ -5,6 +5,8 @@ server:
 spring:
   application:
     name: admin-server
+  config:
+    import: optional:file:./config/bootstrap.yml
   datasource:
     url: jdbc:mysql://${MYSQL_HOST:172.20.245.25}:${MYSQL_PORT:3306}/${MYSQL_DB:chelios}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true
     username: ${MYSQL_USER:chelios}
@@ -34,6 +36,11 @@ spring:
       write-dates-as-timestamps: false
   lifecycle:
     timeout-per-shutdown-phase: 20s
+  web:
+    resources:
+      cache:
+        cachecontrol:
+          no-cache: true
 
 mybatis-plus:
   configuration:

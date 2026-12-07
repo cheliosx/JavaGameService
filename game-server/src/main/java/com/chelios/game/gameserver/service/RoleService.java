@@ -49,11 +49,9 @@ public class RoleService {
         String name = Inputs.requireRoleName(request.name());
         GameServer server = requireOpenServer(request.serverId());
 
-        long count = playerRoleMapper.selectCount(new QueryWrapper<PlayerRole>()
-                .eq("account_id", accountId)
-                .eq("server_id", server.getId()));
-        if (count >= roleProperties.getMaxPerServer()) {
-            throw new BizException(ErrorCode.ROLE_LIMIT_EXCEEDED);
+        long count = countRoles(accountId, server.getId());
+        if (count > 0) {
+            throw new BizException(ErrorCode.ROLE_ALREADY_EXISTS);
         }
 
         PlayerRole role = new PlayerRole();
@@ -69,6 +67,10 @@ public class RoleService {
         try {
             playerRoleMapper.insert(role);
         } catch (DuplicateKeyException e) {
+            // 唯一索引 uk_account_server 与 uk_server_name 都可能触发，需区分并返回准确错误。
+            if (countRoles(accountId, server.getId()) > 0) {
+                throw new BizException(ErrorCode.ROLE_ALREADY_EXISTS);
+            }
             throw new BizException(ErrorCode.ROLE_NAME_EXISTS);
         }
         roleCache.evictAccount(accountId);
@@ -153,6 +155,12 @@ public class RoleService {
         }
         roleCache.put(role);
         return role;
+    }
+
+    private long countRoles(long accountId, long serverId) {
+        return playerRoleMapper.selectCount(new QueryWrapper<PlayerRole>()
+                .eq("account_id", accountId)
+                .eq("server_id", serverId));
     }
 
     private GameServer requireOpenServer(Long serverId) {

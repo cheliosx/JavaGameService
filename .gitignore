@@ -32,6 +32,9 @@ node_modules/
 # Runtime
 logs/
 
+# Admin bootstrap secrets
+config/
+
 # IDE
 .idea/
 .vscode/

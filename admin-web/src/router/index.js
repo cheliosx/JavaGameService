@@ -1,7 +1,14 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import { authState, hasPermission } from '@/store/auth'
+import { setupApi } from '@/api/setup'
 
 const routes = [
+  {
+    path: '/setup',
+    name: 'setup',
+    component: () => import('@/views/SetupView.vue'),
+    meta: { title: '初始化配置' }
+  },
   {
     path: '/login',
     name: 'login',
@@ -56,6 +63,12 @@ const routes = [
         meta: { title: '邮件管理', perm: 'mail:send' }
       },
       {
+        path: 'monitor',
+        name: 'monitor',
+        component: () => import('@/views/ServiceMonitorView.vue'),
+        meta: { title: '服务监控', perm: 'dashboard:view' }
+      },
+      {
         path: 'admin-users',
         name: 'admin-users',
         component: () => import('@/views/AdminUsersView.vue'),
@@ -83,7 +96,27 @@ const router = createRouter({
   routes
 })
 
-router.beforeEach((to) => {
+let setupCache = null
+
+async function setupState() {
+  if (!setupCache) {
+    try {
+      setupCache = await setupApi.status()
+    } catch (e) {
+      setupCache = { required: false, mode: 'normal' }
+    }
+  }
+  return setupCache
+}
+
+router.beforeEach(async (to) => {
+  const setup = await setupState()
+  if (setup.mode === 'setup') {
+    return to.path === '/setup' ? true : '/setup'
+  }
+  if (to.path === '/setup') {
+    return authState.token ? '/dashboard' : '/login'
+  }
   if (to.path === '/login') {
     return authState.token ? '/dashboard' : true
   }

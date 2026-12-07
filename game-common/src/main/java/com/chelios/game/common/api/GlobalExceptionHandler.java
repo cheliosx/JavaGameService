@@ -4,12 +4,15 @@ import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
  * 全局异常处理：业务异常按错误码返回，未预期异常统一兜底并记录错误日志。
@@ -56,6 +59,16 @@ public class GlobalExceptionHandler {
     public ApiResult<Object> handleDataAccess(DataAccessException ex) {
         log.error("数据库异常", ex);
         return ApiResult.fail(ErrorCode.DB_ERROR);
+    }
+
+    /**
+     * 静态资源或未知路径不存在时返回 404，避免把 favicon 等请求记录成服务端 ERROR。
+     */
+    @ExceptionHandler(NoResourceFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ApiResult<Object> handleNoResource(NoResourceFoundException ex) {
+        log.debug("资源不存在: {}", ex.getResourcePath());
+        return ApiResult.fail(ErrorCode.NOT_FOUND, "资源不存在");
     }
 
     @ExceptionHandler(Exception.class)

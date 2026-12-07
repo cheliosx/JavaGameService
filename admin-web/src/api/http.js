@@ -7,6 +7,12 @@ const http = axios.create({
   timeout: 20000
 })
 
+function handledError(message) {
+  const error = new Error(message)
+  error.handled = true
+  return error
+}
+
 http.interceptors.request.use((config) => {
   if (authState.token) {
     config.headers.Authorization = `Bearer ${authState.token}`
@@ -25,13 +31,14 @@ http.interceptors.response.use(
           window.location.hash = '#/login'
         }
       }
-      return Promise.reject(new Error(body.message || '请求失败'))
+      return Promise.reject(handledError(body.message || '请求失败'))
     }
     return body ? body.data : undefined
   },
   (error) => {
     const message = error.response?.data?.message || error.message || '网络异常'
     ElMessage.error(message)
+    error.handled = true
     return Promise.reject(error)
   }
 )

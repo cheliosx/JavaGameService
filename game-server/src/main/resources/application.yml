@@ -63,7 +63,6 @@ game:
       maximum-size: ${ROLE_CACHE_SIZE:200000}
       expire-after-write: ${ROLE_CACHE_TTL:7d}
   role:
-    max-per-server: 4
     world-chat-cooldown: 2s
     initial-gold: 1000
   push:

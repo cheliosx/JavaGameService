@@ -16,7 +16,7 @@ public enum ErrorCode {
     PASSWORD_INVALID(40003, "账号或密码错误"),
     USERNAME_EXISTS(40004, "用户名已存在"),
     ROLE_NAME_EXISTS(40005, "角色名已存在"),
-    ROLE_LIMIT_EXCEEDED(40006, "该区服角色数量已达上限"),
+    ROLE_ALREADY_EXISTS(40006, "该区服已创建角色"),
     MAIL_NOT_FOUND(40007, "邮件不存在"),
 
     UNAUTHORIZED(40100, "未授权"),
