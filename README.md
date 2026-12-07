@@ -54,9 +54,8 @@ CREATE DATABASE IF NOT EXISTS chelios DEFAULT CHARACTER SET utf8mb4 COLLATE utf8
 
 表结构与种子数据在 `game-common/src/main/resources/db/migration`：
 
-- `V1__init_schema.sql`：账号、区服、公告、角色、邮件、后台 RBAC、日志等 12 张表
+- `V1__init_schema.sql`：账号、区服、公告、角色、邮件、后台 RBAC、日志等 12 张表；角色表包含 `(account_id, server_id)` 唯一索引
 - `V2__seed_data.sql`：四个后台角色、22 个权限点、示例区服与公告
-- `V3__unique_role_per_account_server.sql`：为角色表增加 `(account_id, server_id)` 唯一索引，数据库层保证一账号一区服一角色
 
 ### 2.2 构建
 

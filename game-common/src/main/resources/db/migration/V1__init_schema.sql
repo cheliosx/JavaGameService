@@ -1,6 +1,6 @@
 -- =====================================================================
 -- 休闲游戏平台基础表结构（MySQL 8.x / utf8mb4）
--- 由登录服启动时通过 Flyway 自动执行
+-- 由登录服或后台初始化向导通过 Flyway 自动执行
 -- =====================================================================
 
 CREATE TABLE IF NOT EXISTS t_account (
@@ -74,7 +74,7 @@ CREATE TABLE IF NOT EXISTS t_player_role (
     last_login_at DATETIME    NULL,
     PRIMARY KEY (id),
     UNIQUE KEY uk_server_name (server_id, name),
-    KEY idx_account_server (account_id, server_id)
+    UNIQUE KEY uk_account_server (account_id, server_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '玩家角色';
 
 CREATE TABLE IF NOT EXISTS t_player_mail (
