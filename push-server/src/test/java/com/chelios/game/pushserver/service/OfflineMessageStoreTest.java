@@ -14,7 +14,7 @@ import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -40,7 +40,7 @@ class OfflineMessageStoreTest {
 
     @Test
     void saveShouldPushTrimAndExpire() {
-        when(redisTemplate.opsForList()).thenReturn(listOperations);
+        doReturn(listOperations).when(redisTemplate).opsForList();
 
         store.save(7L, "{\"cmd\":\"push\"}");
 
@@ -52,7 +52,7 @@ class OfflineMessageStoreTest {
 
     @Test
     void drainShouldReadAndDeleteQueue() {
-        when(redisTemplate.opsForList()).thenReturn(listOperations);
+        doReturn(listOperations).when(redisTemplate).opsForList();
         when(listOperations.range("push:offline:7", 0, -1)).thenReturn(List.of("a", "b"));
 
         assertEquals(List.of("a", "b"), store.drain(7L));
@@ -61,7 +61,7 @@ class OfflineMessageStoreTest {
 
     @Test
     void drainShouldReturnEmptyWhenQueueMissing() {
-        when(redisTemplate.opsForList()).thenReturn(listOperations);
+        doReturn(listOperations).when(redisTemplate).opsForList();
         when(listOperations.range("push:offline:7", 0, -1)).thenReturn(null);
 
         assertEquals(List.of(), store.drain(7L));
@@ -69,9 +69,7 @@ class OfflineMessageStoreTest {
 
     @Test
     void redisFailureShouldBeSwallowed() {
-        when(redisTemplate.opsForList()).thenReturn(listOperations);
-        doThrow(new IllegalStateException("redis down"))
-                .when(listOperations).rightPush(anyString(), anyString());
+        doThrow(new IllegalStateException("redis down")).when(redisTemplate).opsForList();
 
         assertDoesNotThrow(() -> store.save(7L, "message"));
     }
