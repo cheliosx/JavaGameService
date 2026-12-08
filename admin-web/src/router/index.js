@@ -69,6 +69,12 @@ const routes = [
         meta: { title: '服务监控', perm: 'dashboard:view' }
       },
       {
+        path: 'deploy',
+        name: 'deploy',
+        component: () => import('@/views/DeployView.vue'),
+        meta: { title: '发布管理', perm: 'deploy:view' }
+      },
+      {
         path: 'admin-users',
         name: 'admin-users',
         component: () => import('@/views/AdminUsersView.vue'),

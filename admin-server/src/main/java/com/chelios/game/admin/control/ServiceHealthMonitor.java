@@ -14,7 +14,8 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.LinkedHashMap;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -69,21 +70,21 @@ public class ServiceHealthMonitor {
         return isHealthy(name);
     }
 
-    public ServiceStatusVO status(String name, boolean managed, Long pid) {
+    public ServiceStatusVO status(String name) {
         MutableState state = states.get(name);
         if (state == null) {
             return null;
         }
         synchronized (state) {
             return new ServiceStatusVO(name, state.title, state.healthy, state.checked,
-                    managed, pid, state.latencyMs, state.checkedAt, state.failures, state.message);
+                    state.latencyMs, state.checkedAt, state.failures, state.message);
         }
     }
 
-    public Map<String, ServiceStatusVO> statuses() {
-        Map<String, ServiceStatusVO> result = new LinkedHashMap<>();
+    public List<ServiceStatusVO> statuses() {
+        List<ServiceStatusVO> result = new ArrayList<>();
         for (String name : states.keySet()) {
-            result.put(name, status(name, false, null));
+            result.add(status(name));
         }
         return result;
     }

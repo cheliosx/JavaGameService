@@ -31,7 +31,7 @@ class SetupServiceTest {
                 new SetupRequest.MysqlConfig("127.0.0.1", 3306, "chelios", "chelios", "secret"),
                 new SetupRequest.RedisConfig("127.0.0.1", 6379, "", 0),
                 new SetupRequest.EmailConfig(false, "", 465, "", "", "", null, "SSL"),
-                new SetupRequest.ServiceConfig("java", ".", "login.jar", "game.jar", "push.jar"));
+                new SetupRequest.ServiceConfig("http://127.0.0.1:8081/api/meta/health", "http://127.0.0.1:8082/api/game/health", "http://127.0.0.1:8093/actuator/health"));
 
         SetupException error = assertThrows(SetupException.class, () -> service.complete(request));
         assertEquals("管理员用户名需为 4-32 位字母、数字或下划线", error.getMessage());

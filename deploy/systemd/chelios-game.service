@@ -1,0 +1,29 @@
+[Unit]
+Description=Chelios Game Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=chelios
+Group=chelios
+WorkingDirectory=/opt/chelios
+EnvironmentFile=/opt/chelios/env/game.env
+ExecStart=/usr/bin/java \
+  -Xms4g -Xmx4g \
+  -XX:+UseG1GC \
+  -XX:MaxGCPauseMillis=200 \
+  -XX:MetaspaceSize=128m \
+  -XX:MaxMetaspaceSize=512m \
+  -XX:+HeapDumpOnOutOfMemoryError \
+  -XX:HeapDumpPath=/opt/chelios/logs/heapdump-game.hprof \
+  -Xlog:gc*:file=/opt/chelios/logs/gc-game.log:time,uptime,level,tags:filecount=5,filesize=20m \
+  -Duser.timezone=Asia/Shanghai \
+  -Dfile.encoding=UTF-8 \
+  -jar /opt/chelios/current/game-server.jar
+Restart=always
+RestartSec=5
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

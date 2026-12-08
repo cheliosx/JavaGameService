@@ -1,0 +1,48 @@
+---
+# 由 deploy-worker 调用，变量通过 --extra-vars 传入
+- name: Deploy a Chelios service jar
+  hosts: targets
+  gather_facts: false
+  become: false
+  vars:
+    release_dir: "{{ work_dir }}/releases/{{ version }}"
+
+  tasks:
+    - name: Ensure release directory
+      ansible.builtin.file:
+        path: "{{ release_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Download and verify jar
+      ansible.builtin.get_url:
+        url: "{{ artifact_url }}"
+        dest: "{{ release_dir }}/{{ service_name }}.jar"
+        checksum: "sha256:{{ artifact_sha256 }}"
+        mode: "0644"
+        timeout: 120
+      no_log: true
+
+    - name: Point current symlink to release
+      ansible.builtin.file:
+        src: "{{ release_dir }}"
+        dest: "{{ work_dir }}/current"
+        state: link
+        force: true
+        follow: false
+
+    - name: Restart systemd service
+      ansible.builtin.systemd:
+        name: "{{ service_unit }}"
+        state: restarted
+        daemon_reload: false
+      become: true
+
+    - name: Wait for health endpoint
+      ansible.builtin.uri:
+        url: "{{ health_url }}"
+        status_code: 200
+      register: health_result
+      until: health_result.status == 200
+      retries: 30
+      delay: 2

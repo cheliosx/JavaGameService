@@ -1,0 +1,29 @@
+[Unit]
+Description=Chelios Login Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=chelios
+Group=chelios
+WorkingDirectory=/opt/chelios
+EnvironmentFile=/opt/chelios/env/login.env
+ExecStart=/usr/bin/java \
+  -Xms1g -Xmx1g \
+  -XX:+UseG1GC \
+  -XX:MaxGCPauseMillis=200 \
+  -XX:MetaspaceSize=128m \
+  -XX:MaxMetaspaceSize=384m \
+  -XX:+HeapDumpOnOutOfMemoryError \
+  -XX:HeapDumpPath=/opt/chelios/logs/heapdump-login.hprof \
+  -Xlog:gc*:file=/opt/chelios/logs/gc-login.log:time,uptime,level,tags:filecount=5,filesize=20m \
+  -Duser.timezone=Asia/Shanghai \
+  -Dfile.encoding=UTF-8 \
+  -jar /opt/chelios/current/login-server.jar
+Restart=always
+RestartSec=5
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

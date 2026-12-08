@@ -29,7 +29,6 @@ public record SetupRequest(
                               String password, String from, List<String> to, String encryption) {
     }
 
-    public record ServiceConfig(String javaCommand, String workDir, String loginJar,
-                                String gameJar, String pushJar) {
+    public record ServiceConfig(String loginHealthUrl, String gameHealthUrl, String pushHealthUrl) {
     }
 }

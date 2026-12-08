@@ -17,6 +17,7 @@
         <module>game-server</module>
         <module>push-server</module>
         <module>admin-server</module>
+        <module>deploy-worker</module>
     </modules>
 
     <properties>

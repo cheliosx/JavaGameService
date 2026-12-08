@@ -73,11 +73,17 @@ export const metaApi = {
 }
 
 export const controlApi = {
-  status: () => http.get('/control/status'),
-  start: (name) => http.post(`/control/${name}/start`),
-  stop: (name) => http.post(`/control/${name}/stop`),
-  restart: (name) => http.post(`/control/${name}/restart`),
-  startAll: () => http.post('/control/start-all'),
-  stopAll: () => http.post('/control/stop-all'),
-  testEmail: () => http.post('/control/email/test')
+  status: () => http.get('/monitor/status'),
+  testEmail: () => http.post('/monitor/email/test')
+}
+
+export const deployApi = {
+  servers: () => http.get('/deploy/servers'),
+  createServer: (data) => http.post('/deploy/servers', data),
+  updateServer: (id, data) => http.put(`/deploy/servers/${id}`, data),
+  releases: () => http.get('/deploy/releases'),
+  createRelease: (data) => http.post('/deploy/releases', data),
+  jobs: () => http.get('/deploy/jobs'),
+  job: (id) => http.get(`/deploy/jobs/${id}`),
+  createJob: (data) => http.post('/deploy/jobs', data)
 }

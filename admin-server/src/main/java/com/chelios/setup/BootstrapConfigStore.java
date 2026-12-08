@@ -97,14 +97,12 @@ public class BootstrapConfigStore {
         spring.put("data", Map.of("redis", redisMap));
 
         Map<String, Object> control = new LinkedHashMap<>();
-        control.put("java-command", text(services.javaCommand(), "java"));
-        control.put("work-dir", text(services.workDir(), "."));
-        control.put("login", service("登录服", text(services.loginJar(),
-                "login-server/target/login-server.jar"), "http://127.0.0.1:8081/api/meta/health"));
-        control.put("game", service("游戏服", text(services.gameJar(),
-                "game-server/target/game-server.jar"), "http://127.0.0.1:8082/api/game/health"));
-        control.put("push", service("推送服", text(services.pushJar(),
-                "push-server/target/push-server.jar"), "http://127.0.0.1:8093/actuator/health"));
+        control.put("login", service("登录服", text(services.loginHealthUrl(),
+                "http://127.0.0.1:8081/api/meta/health")));
+        control.put("game", service("游戏服", text(services.gameHealthUrl(),
+                "http://127.0.0.1:8082/api/game/health")));
+        control.put("push", service("推送服", text(services.pushHealthUrl(),
+                "http://127.0.0.1:8093/actuator/health")));
 
         Map<String, Object> monitor = new LinkedHashMap<>();
         monitor.put("interval-ms", 15_000);
@@ -113,24 +111,10 @@ public class BootstrapConfigStore {
         monitor.put("email", emailDocument(email));
         control.put("monitor", monitor);
 
-        Map<String, Object> runtime = new LinkedHashMap<>();
-        runtime.put("mysql", Map.of(
-                "host", host,
-                "port", port,
-                "database", database,
-                "username", text(mysql.username(), "chelios"),
-                "password", text(mysql.password(), "")));
-        runtime.put("redis", Map.of(
-                "host", text(redis.host(), "127.0.0.1"),
-                "port", redis.port() == null ? 6379 : redis.port(),
-                "password", text(redis.password(), ""),
-                "database", redis.database() == null ? 0 : redis.database()));
-
         Map<String, Object> admin = new LinkedHashMap<>();
         admin.put("bootstrap-ready", true);
         admin.put("jwt-secret", HmacSigner.randomSecret());
         admin.put("control", control);
-        admin.put("runtime", runtime);
 
         Map<String, Object> game = new LinkedHashMap<>();
         game.put("admin", admin);
@@ -141,10 +125,9 @@ public class BootstrapConfigStore {
         return root;
     }
 
-    private Map<String, Object> service(String title, String jar, String healthUrl) {
+    private Map<String, Object> service(String title, String healthUrl) {
         Map<String, Object> service = new LinkedHashMap<>();
         service.put("title", title);
-        service.put("jar", jar);
         service.put("health-url", healthUrl);
         return service;
     }

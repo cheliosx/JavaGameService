@@ -1,0 +1,47 @@
+server:
+  port: 0
+
+spring:
+  application:
+    name: deploy-worker
+  main:
+    web-application-type: none
+    banner-mode: off
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}/${MYSQL_DB:chelios}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${MYSQL_USER:chelios}
+    password: ${MYSQL_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 4
+      minimum-idle: 1
+      connection-timeout: 5000
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+
+game:
+  deploy:
+    worker:
+      enabled: ${DEPLOY_WORKER_ENABLED:true}
+      poll-interval-ms: ${DEPLOY_WORKER_POLL_MS:5000}
+      ansible-command: ${ANSIBLE_COMMAND:ansible-playbook}
+      playbook: ${DEPLOY_PLAYBOOK:deploy/ansible/deploy-service.yml}
+      ssh-key-dir: ${DEPLOY_SSH_KEY_DIR:./keys}
+      known-hosts-file: ${DEPLOY_KNOWN_HOSTS:}
+      service-unit-prefix: ${DEPLOY_UNIT_PREFIX:chelios-}
+      timeout-seconds: ${DEPLOY_TIMEOUT_SECONDS:900}
+      log-dir: ${DEPLOY_LOG_DIR:logs/deploy}
+      worker-id: ${DEPLOY_WORKER_ID:}
+
+logging:
+  file:
+    name: logs/deploy-worker.log
+  level:
+    com.chelios.game: info
+    org.springframework.web: warn

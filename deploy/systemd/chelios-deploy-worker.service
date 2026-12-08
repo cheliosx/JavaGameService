@@ -1,0 +1,22 @@
+[Unit]
+Description=Chelios Deploy Worker
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=chelios
+Group=chelios
+WorkingDirectory=/opt/chelios
+EnvironmentFile=/opt/chelios/env/deploy-worker.env
+ExecStart=/usr/bin/java \
+  -Xms512m -Xmx512m \
+  -XX:+UseG1GC \
+  -XX:MaxMetaspaceSize=256m \
+  -Duser.timezone=Asia/Shanghai \
+  -jar /opt/chelios/deploy-worker.jar
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

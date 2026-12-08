@@ -31,6 +31,7 @@
 | `push-server` | 8083 | Netty WebSocket；8093 为 Spring Boot 管理端口（Actuator） |
 | `admin-server` | 8084 | 运营后台 API，同时托管 `admin-web` 构建后的静态页面 |
 | `game-common` | - | 公共协议、签名、缓存、实体、Mapper、推送模型 |
+| `deploy-worker` | - | 独立 Ansible 发布执行器，轮询 `t_deploy_job` 并远程发布 jar |
 | `admin-web` | 5173(dev) | Vue 3 + Element Plus 后台，`npm run build` 输出到 `admin-server/src/main/resources/static` |
 
 默认数据库地址与账号（可用环境变量覆盖）：
@@ -56,6 +57,7 @@ CREATE DATABASE IF NOT EXISTS chelios DEFAULT CHARACTER SET utf8mb4 COLLATE utf8
 
 - `V1__init_schema.sql`：账号、区服、公告、角色、邮件、后台 RBAC、日志等 12 张表；角色表包含 `(account_id, server_id)` 唯一索引
 - `V2__seed_data.sql`：四个后台角色、22 个权限点、示例区服与公告
+- `V3__deploy_console.sql`：发布服务器、发布版本、发布任务表，以及发布相关权限点
 
 ### 2.2 构建
 
@@ -69,7 +71,7 @@ mvn clean package -DskipTests
 mvn test
 ```
 
-当前共 **138 项单元测试**，全部基于 JUnit 5 + Mockito + Spring Mock，不依赖 MySQL 或 Redis，可在干净环境直接运行：
+当前共 **140 项单元测试**，全部基于 JUnit 5 + Mockito + Spring Mock，不依赖 MySQL 或 Redis，可在干净环境直接运行：
 
 | 模块 | 测试数 | 覆盖重点 |
 | --- | --- | --- |
@@ -77,7 +79,8 @@ mvn test
 | `login-server` | 24 | 注册、密码登录、刷新、第三方渠道路由、登录限流、区服/公告 |
 | `game-server` | 22 | 建角、一账号一区服一角色、角色登录、邮件、世界频道/私聊、账号封禁过滤 |
 | `push-server` | 19 | 连接注册表、离线消息、推送投递、令牌鉴权、在线人数上报 |
-| `admin-server` | 39 | 后台认证、管理员保护、公告上线、区服删除、推送白名单、角色权限、初始化向导、服务监控 |
+| `admin-server` | 39 | 后台认证、管理员保护、公告上线、区服删除、推送白名单、角色权限、初始化向导、服务监控、发布管理 |
+| `deploy-worker` | 2 | Ansible inventory/变量生成、发布输入校验 |
 
 
 前端单独构建（后端首次启动前可先执行，后台页面才会内置）：
@@ -100,7 +103,7 @@ java -jar admin-server/target/admin-server.jar
 
 1. 控制台会打印一次性初始化令牌
 2. 浏览器打开 `http://127.0.0.1:8084/#/setup`
-3. 填写管理员账号密码、MySQL、Redis、SMTP 告警邮箱和服务 jar 路径
+3. 填写管理员账号密码、MySQL、Redis、SMTP 告警邮箱和三个服务的健康检查地址
 4. 可先测试 MySQL / Redis / 邮件连接
 5. 提交后自动建库、执行 Flyway、创建管理员并写入 `config/bootstrap.yml`
 6. 重启一次 admin-server，进入正常登录页
@@ -116,9 +119,10 @@ java -jar login-server/target/login-server.jar
 java -jar game-server/target/game-server.jar
 java -jar push-server/target/push-server.jar
 java -jar admin-server/target/admin-server.jar
+java -jar deploy-worker/target/deploy-worker.jar
 ```
 
-登录服会比较快执行 Flyway；后台初始化时已经执行过迁移，重复启动不会重复建表。
+登录服会比较快执行 Flyway；后台初始化时已经执行过迁移，重复启动不会重复建表。deploy-worker 需要 MySQL、Ansible 和目标机 SSH 密钥目录。
 
 本地联调如需使用 `mock_` 开头的微信 / 抖音 code 直接登录：
 
@@ -126,7 +130,7 @@ java -jar admin-server/target/admin-server.jar
 java -jar login-server/target/login-server.jar --spring.profiles.active=dev
 ```
 
-后台管理员账号由初始化向导创建。通过服务监控页托管本机服务后，可监控登录服、游戏服、推送服状态，并在异常/恢复时发送邮件。
+后台管理员账号由初始化向导创建。服务通过 systemd 或 deploy-worker 发布，后台负责健康监控与邮件告警。
 
 健康检查：
 
@@ -364,29 +368,31 @@ ws://host:8083/ws?token=<pushToken>
 - 管理员：创建、编辑、禁用、重置密码、分配角色
 - 角色权限：可视化配置权限点（超级管理员固定全部权限）
 - 操作日志：登录、封禁、公告、推送、邮件等全量审计
-- 服务监控：本机启动/停止/重启登录服、游戏服、推送服，健康检查与邮件告警
+- 发布管理：服务器/制品/发布任务管理，由 deploy-worker 通过 Ansible 远程发布
+- 服务监控：登录服、游戏服、推送服健康检查与邮件告警
 
 | 角色 | 权限范围 |
 | --- | --- |
-| 超级管理员 `SUPER_ADMIN` | 全部 22 个权限点 |
+| 超级管理员 `SUPER_ADMIN` | 全部 25 个权限点 |
 | 策划 `PLANNER` | 仪表盘、公告查看/新建/编辑、区服查看、角色查看 |
 | 运营 `OPERATOR` | 公告全部、区服新建/编辑、账号与角色处理、推送、邮件、日志 |
 | 客服 `CS` | 仪表盘、公告查看、账号查看、角色查看、发送邮件 |
 
 权限点由 `t_admin_permission` 维护，接口用 `@RequirePermission` 声明，前端菜单按权限过滤。
 
-### 服务监控与进程托管
+### 发布管理与服务监控
 
-初始化完成后，后台新增“服务监控”页：
+初始化完成后，后台新增“发布管理”和“服务监控”：
 
-- 通过 `ProcessBuilder` 在本机启动 / 停止 / 重启登录服、游戏服、推送服
-- 启动子进程时自动注入初始化向导配置的 MySQL / Redis 环境变量
-- 每 15 秒检查 `/api/meta/health`、`/api/game/health`、推送服 Actuator
+- 发布管理：维护目标服务器、登记 jar 版本、创建发布/回滚任务
+- `deploy-worker` 独立进程轮询 `t_deploy_job`，通过 Ansible 连接目标服务器
+- 服务器凭据只保存 SSH 密钥文件名，真实密钥放在 worker 的 `DEPLOY_SSH_KEY_DIR`
+- 制品由目标服务器从对象存储/制品仓库下载，并校验 SHA256
+- Ansible 完成后重启 systemd 服务并检查健康接口，失败显示在任务详情
+- 服务监控每 15 秒检查 `/api/meta/health`、`/api/game/health`、推送服 Actuator
 - 连续失败达到阈值后发送告警邮件，恢复后发送恢复邮件
-- 外部启动的服务显示为“外部运行”，不会被重复启动；停止/重启需使用原启动方式
-- 服务日志写入 `logs/managed-{service}.log`，PID 写入 `logs/pids/`
 
-进程托管只适用于单机部署。生产环境若使用 systemd、Docker 或 K8s，建议保留监控与邮件告警，将启动/停止改为对应的运维命令。
+发布执行器、systemd、环境变量和 Ansible 模板位于 `deploy/`，详细交付步骤见 `deploy/README.md`。
 
 ---
 
@@ -439,13 +445,13 @@ ws://host:8083/ws?token=<pushToken>
 5. **反向代理**：Nginx 需开启 `proxy_http_version 1.1` 与 `Upgrade` 头转发 h2c / WebSocket；WebSocket 单独配置 `Upgrade: websocket`。
 6. **多实例**：登录服、游戏服、后台服务无状态，可直接扩容；Caffeine 缓存通过 Redis 广播失效。推送服当前按单实例部署（连接注册表在进程内），需要多实例时应在前面做一致性哈希 / 粘性路由，或扩展 Redis 在线状态与消息路由；Redis Stream 消费组已具备继续演进的基础。
 7. **日志**：服务日志写入 `logs/*.log`，Actuator 仅暴露 `health,info`。
-8. **备份**：定期备份 `chelios` 库；Flyway 已执行过的脚本不要修改，新增变更请新建 `V3__xxx.sql`。
+8. **备份**：定期备份 `chelios` 库；Flyway 已执行过的脚本不要修改，新增变更请新建 `V4__xxx.sql`。
 
 ---
 
 ## 11. 已验证项
 
-- 单元测试 138 项通过：覆盖签名/过滤器、登录编排、角色与邮件、推送投递、后台 RBAC、初始化向导、服务监控与管理规则
+- 单元测试 140 项通过：覆盖签名/过滤器、登录编排、角色与邮件、推送投递、后台 RBAC、初始化向导、服务监控与管理规则
 - 登录服：注册、密码登录、签名 `/api/auth/me`、HTTP/2 协商
 - 渠道筛选：微信渠道不返回抖音专服；公告按渠道与时间过滤
 - 游戏服：签名建角、角色列表、角色登录、世界频道、状态码 40300 全局封禁

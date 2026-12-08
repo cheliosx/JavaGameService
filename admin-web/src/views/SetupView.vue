@@ -25,11 +25,9 @@ const form = reactive({
     encryption: 'SSL'
   },
   services: {
-    javaCommand: 'java',
-    workDir: '.',
-    loginJar: 'login-server/target/login-server.jar',
-    gameJar: 'game-server/target/game-server.jar',
-    pushJar: 'push-server/target/push-server.jar'
+    loginHealthUrl: 'http://127.0.0.1:8081/api/meta/health',
+    gameHealthUrl: 'http://127.0.0.1:8082/api/game/health',
+    pushHealthUrl: 'http://127.0.0.1:8093/actuator/health'
   }
 })
 
@@ -288,26 +286,16 @@ onMounted(async () => {
           </div>
 
           <div class="section">
-            <div class="section-title">06 · 本机服务路径</div>
-            <el-row :gutter="16">
-              <el-col :span="8">
-                <el-form-item label="Java 命令"><el-input v-model="form.services.javaCommand" /></el-form-item>
-              </el-col>
-              <el-col :span="8">
-                <el-form-item label="工作目录"><el-input v-model="form.services.workDir" /></el-form-item>
-              </el-col>
-            </el-row>
-            <el-row :gutter="16">
-              <el-col :span="8">
-                <el-form-item label="登录服 jar"><el-input v-model="form.services.loginJar" /></el-form-item>
-              </el-col>
-              <el-col :span="8">
-                <el-form-item label="游戏服 jar"><el-input v-model="form.services.gameJar" /></el-form-item>
-              </el-col>
-              <el-col :span="8">
-                <el-form-item label="推送服 jar"><el-input v-model="form.services.pushJar" /></el-form-item>
-              </el-col>
-            </el-row>
+            <div class="section-title">06 · 服务健康检查</div>
+            <el-form-item label="登录服健康地址">
+              <el-input v-model="form.services.loginHealthUrl" />
+            </el-form-item>
+            <el-form-item label="游戏服健康地址">
+              <el-input v-model="form.services.gameHealthUrl" />
+            </el-form-item>
+            <el-form-item label="推送服健康地址">
+              <el-input v-model="form.services.pushHealthUrl" />
+            </el-form-item>
           </div>
 
           <el-button type="primary" size="large" class="submit" :loading="loading" @click="submit">

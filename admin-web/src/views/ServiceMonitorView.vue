@@ -1,13 +1,13 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import { controlApi } from '@/api'
 import { hasPermission } from '@/store/auth'
 
 const services = ref([])
 const loading = ref(false)
-const acting = ref('')
-const canControl = computed(() => hasPermission('server:update'))
+const testingEmail = ref(false)
+const canTestEmail = computed(() => hasPermission('server:update'))
 
 let timer = null
 
@@ -22,45 +22,8 @@ async function load() {
   }
 }
 
-async function run(action, name, label) {
-  if (!canControl.value) return
-  if (action === 'stop' || action === 'restart') {
-    try {
-      await ElMessageBox.confirm(`确定${label}服务「${name}」吗？`, '服务操作', { type: 'warning' })
-    } catch (e) {
-      return
-    }
-  }
-  acting.value = `${action}-${name}`
-  try {
-    if (action === 'start') await controlApi.start(name)
-    else if (action === 'stop') await controlApi.stop(name)
-    else await controlApi.restart(name)
-    ElMessage.success('操作已提交')
-    await load()
-  } catch (e) {
-    // 拦截器已提示
-  } finally {
-    acting.value = ''
-  }
-}
-
-async function startAll() {
-  if (!canControl.value) return
-  acting.value = 'all'
-  try {
-    await controlApi.startAll()
-    ElMessage.success('启动命令已提交')
-    await load()
-  } catch (e) {
-    // 拦截器已提示
-  } finally {
-    acting.value = ''
-  }
-}
-
 async function testEmail() {
-  acting.value = 'email'
+  testingEmail.value = true
   try {
     const result = await controlApi.testEmail()
     if (result?.sent) ElMessage.success('测试邮件已发送')
@@ -68,7 +31,7 @@ async function testEmail() {
   } catch (e) {
     // 拦截器已提示
   } finally {
-    acting.value = ''
+    testingEmail.value = false
   }
 }
 
@@ -80,12 +43,6 @@ function tagType(service) {
 function tagText(service) {
   if (!service.checked) return '检查中'
   return service.healthy ? '运行中' : '异常'
-}
-
-function modeText(service) {
-  if (service.managed) return '本机托管'
-  if (service.healthy) return '外部运行'
-  return '未启动'
 }
 
 function formatTime(value) {
@@ -108,12 +65,11 @@ onUnmounted(() => {
     <div class="page-head">
       <div>
         <div class="title">服务监控</div>
-        <div class="sub">登录服、游戏服、推送服的运行状态与进程托管</div>
+        <div class="sub">登录服、游戏服、推送服的健康状态，发布操作请前往“发布管理”</div>
       </div>
       <div class="actions">
         <el-button :loading="loading" @click="load">刷新</el-button>
-        <el-button v-if="canControl" type="primary" :loading="acting === 'all'" @click="startAll">启动全部</el-button>
-        <el-button v-if="canControl" :loading="acting === 'email'" @click="testEmail">测试告警邮件</el-button>
+        <el-button v-if="canTestEmail" :loading="testingEmail" @click="testEmail">测试告警邮件</el-button>
       </div>
     </div>
 
@@ -129,36 +85,12 @@ onUnmounted(() => {
           </div>
 
           <div class="meta-grid">
-            <div><span>运行方式</span><strong>{{ modeText(service) }}</strong></div>
             <div><span>响应耗时</span><strong>{{ service.checked ? `${service.latencyMs} ms` : '-' }}</strong></div>
-            <div><span>进程 PID</span><strong>{{ service.pid || '-' }}</strong></div>
             <div><span>连续失败</span><strong>{{ service.consecutiveFailures }} 次</strong></div>
           </div>
 
           <div class="message">{{ service.message || '等待首次检查' }}</div>
           <div class="checked-at">最后检查：{{ formatTime(service.checkedAt) }}</div>
-
-          <div v-if="canControl" class="card-actions">
-            <el-button
-              v-if="!service.managed && !service.healthy"
-              size="small"
-              type="primary"
-              :loading="acting === `start-${service.name}`"
-              @click="run('start', service.name, '启动')"
-            >启动</el-button>
-            <el-button
-              v-if="service.managed"
-              size="small"
-              :loading="acting === `stop-${service.name}`"
-              @click="run('stop', service.name, '停止')"
-            >停止</el-button>
-            <el-button
-              v-if="service.healthy"
-              size="small"
-              :loading="acting === `restart-${service.name}`"
-              @click="run('restart', service.name, '重启')"
-            >重启</el-button>
-          </div>
         </el-card>
       </el-col>
     </el-row>
@@ -182,5 +114,4 @@ onUnmounted(() => {
 .meta-grid strong { color: #1e293b; font-size: 14px; }
 .message { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; color: #475569; font-size: 12px; line-height: 1.6; word-break: break-all; min-height: 42px; }
 .checked-at { color: #94a3b8; font-size: 12px; margin-top: 10px; }
-.card-actions { display: flex; gap: 8px; margin-top: 14px; }
 </style>
