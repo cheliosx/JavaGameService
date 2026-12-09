@@ -1,6 +1,6 @@
 package com.chelios.game.deployworker;
 
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.chelios.game.common.entity.DeployJob;
 import com.chelios.game.common.entity.DeployRelease;
 import com.chelios.game.common.entity.DeployServer;
@@ -71,12 +71,12 @@ public class DeployJobWorker {
             return;
         }
         LocalDateTime now = LocalDateTime.now();
-        int claimed = jobMapper.update(null, new LambdaUpdateWrapper<DeployJob>()
-                .eq(DeployJob::getId, job.getId())
-                .eq(DeployJob::getStatus, STATUS_PENDING)
-                .set(DeployJob::getStatus, STATUS_RUNNING)
-                .set(DeployJob::getWorkerId, workerId)
-                .set(DeployJob::getStartedAt, now));
+        int claimed = jobMapper.update(null, new UpdateWrapper<DeployJob>()
+                .eq("id", job.getId())
+                .eq("status", STATUS_PENDING)
+                .set("status", STATUS_RUNNING)
+                .set("worker_id", workerId)
+                .set("started_at", now));
         if (claimed != 1) {
             return;
         }
