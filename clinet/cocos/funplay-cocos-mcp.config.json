@@ -1,0 +1,27 @@
+{
+  "host": "127.0.0.1",
+  "port": 27609,
+  "portMode": "project",
+  "clientConfigEntries": {
+    "codebuddy": {
+      "serverName": "cocos-cocos-6d2f03",
+      "url": "http://127.0.0.1:27609/mcp/project/6d2f03690eb1166c405c68b4/",
+      "configPath": "E:\\JavaGameService\\clinet\\cocos\\.mcp.json",
+      "projectIdentity": "6d2f03690eb1166c405c68b4"
+    }
+  },
+  "toolProfile": "full",
+  "enabledTools": [],
+  "disabledTools": [],
+  "enabledToolCategories": [],
+  "disabledToolCategories": [],
+  "enableSessions": false,
+  "enableConsoleLogging": true,
+  "executeJavascriptSafetyChecks": true,
+  "autostart": true,
+  "maxInteractionLogEntries": 50,
+  "lastClientTargetId": "codebuddy",
+  "activeToolProfileName": "",
+  "savedToolProfiles": [],
+  "language": "auto"
+}
