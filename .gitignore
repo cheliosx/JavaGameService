@@ -41,3 +41,12 @@ config/
 .settings/
 .classpath
 .project
+
+# Cocos Creator client generated files
+clinet/cocos/library/
+clinet/cocos/temp/
+clinet/cocos/local/
+clinet/cocos/build/
+clinet/cocos/profiles/
+clinet/cocos/native/
+clinet/cocos/node_modules/
