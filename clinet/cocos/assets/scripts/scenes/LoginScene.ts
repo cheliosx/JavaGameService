@@ -1,11 +1,29 @@
-import { _decorator, Component, director, Label, Node, UITransform, Color, VerticalTextAlignment } from 'cc';
+import { _decorator, Button, Color, Component, director, EditBox, Label } from 'cc';
 import { GameClient, DEFAULT_BASE_URL, DEFAULT_PUSH_URL } from '../net/GameClient';
+import {
+    getEntryContext,
+    getGameClient,
+    loadAccountHistory,
+    rememberAccount,
+    setServers
+} from '../net/ClientContext';
 import { ApiError } from '../net/HttpClient';
-import { createBackground, createButton, createLabel, createPanel, COLOR_MUTED } from '../ui/UiKit';
+import { LoginResponse } from '../net/Types';
+import { AccountDropdown } from '../ui/AccountDropdown';
+import { AnnouncementDialog } from '../ui/AnnouncementDialog';
+import { RegisterDialog } from '../ui/RegisterDialog';
+import { Toast } from '../ui/Toast';
 
 const { ccclass, property } = _decorator;
 
-/** 登录测试场景：客户端配置、渠道、区服、公告、注册登录、角色创建/进入。 */
+const COLOR_OK = new Color(120, 220, 160, 255);
+const COLOR_FAIL = new Color(235, 120, 120, 255);
+const COLOR_WAIT = new Color(150, 166, 190, 255);
+
+/**
+ * 登录场景逻辑。界面节点全部在编辑器中搭建，
+ * 这里只通过 @property 注入节点引用，按钮点击通过 Button clickEvents 绑定到本类的 public 方法。
+ */
 @ccclass('LoginScene')
 export class LoginScene extends Component {
     @property({ tooltip: '服务器根地址' })
@@ -14,209 +32,255 @@ export class LoginScene extends Component {
     @property({ tooltip: '推送 WebSocket 地址' })
     public pushUrl = DEFAULT_PUSH_URL;
 
-    @property({ tooltip: '测试用户名' })
-    public username = 'cocos_player';
-
-    @property({ tooltip: '测试密码' })
-    public password = 'test123456';
-
     @property({ tooltip: '渠道，例如 password/wechat_mini/douyin_mini' })
     public channel = 'password';
 
     @property({ tooltip: '平台，例如 web/android/ios/wechat' })
     public platform = 'web';
 
-    @property({ tooltip: '第三方登录测试 code' })
-    public thirdCode = 'mock_code';
+    @property({ tooltip: '默认测试账号，留空则不填充' })
+    public defaultUsername = 'cocos_player';
 
-    @property({ tooltip: '角色名，不存在时自动创建' })
-    public roleName = 'Cocos玩家';
+    @property({ tooltip: '默认测试密码，留空则不填充' })
+    public defaultPassword = 'test123456';
 
-    @property({ tooltip: '区服 ID，0 表示自动选择第一个开放区服' })
-    public serverId = 0;
+    @property({ type: EditBox, tooltip: '账号输入框' })
+    public accountInput: EditBox | null = null;
 
-    private client: GameClient = new GameClient();
-    private logLabel: Label | null = null;
+    @property({ type: EditBox, tooltip: '密码输入框' })
+    public passwordInput: EditBox | null = null;
+
+    @property({ type: Button, tooltip: '登录按钮' })
+    public loginButton: Button | null = null;
+
+    @property({ type: Label, tooltip: '服务器检查结果' })
+    public serverStatusLabel: Label | null = null;
+
+    @property({ type: Toast, tooltip: '轻提示' })
+    public toast: Toast | null = null;
+
+    @property({ type: AnnouncementDialog, tooltip: '公告弹窗' })
+    public announcementDialog: AnnouncementDialog | null = null;
+
+    @property({ type: AccountDropdown, tooltip: '历史账号下拉框' })
+    public accountDropdown: AccountDropdown | null = null;
+
+    @property({ type: RegisterDialog, tooltip: '注册弹窗' })
+    public registerDialog: RegisterDialog | null = null;
+
+    private client: GameClient = null!;
     private busy = false;
+    private historyList: string[] = [];
 
-    start(): void {
+    onLoad(): void {
+        this.client = getGameClient();
         this.client.setBaseUrl(this.baseUrl);
         this.client.setPushUrl(this.pushUrl);
-        this.buildUi();
-        this.log(`客户端地址: ${this.baseUrl}`);
-        this.log(`测试账号: ${this.username} / ${this.password}`);
+        const context = getEntryContext();
+        context.channel = this.channel;
+        context.platform = this.platform;
     }
 
-    private buildUi(): void {
-        const transform = this.node.getComponent(UITransform);
-        const width = transform ? transform.width : 750;
-        const height = transform ? transform.height : 1334;
-        createBackground(this.node, width, height);
-
-        const panelWidth = Math.min(width - 50, 690);
-        const panelHeight = Math.min(height - 80, 1100);
-        const panel = createPanel(this.node, 'LoginPanel', panelWidth, panelHeight);
-        panel.setPosition(0, 0);
-
-        const title = createLabel(panel, 'Cocos 登录测试', panelWidth - 40, 56, 30);
-        title.node.setPosition(0, panelHeight / 2 - 60);
-
-        const info = createLabel(panel,
-            `渠道 ${this.channel}  ·  平台 ${this.platform}\n账号 ${this.username}`,
-            panelWidth - 60, 56, 18, COLOR_MUTED);
-        info.node.setPosition(0, panelHeight / 2 - 112);
-
-        const buttonWidth = (panelWidth - 90) / 2;
-        const buttonHeight = 56;
-        const startY = panelHeight / 2 - 180;
-        const rowGap = 64;
-        const leftX = -(buttonWidth / 2 + 8);
-        const rightX = buttonWidth / 2 + 8;
-
-        this.addButton(panel, '只读接口', leftX, startY, buttonWidth, buttonHeight, () => this.loadPublic());
-        this.addButton(panel, '注册并登录', rightX, startY, buttonWidth, buttonHeight, () => this.registerAndLogin());
-        this.addButton(panel, '仅登录', leftX, startY - rowGap, buttonWidth, buttonHeight, () => this.login());
-        this.addButton(panel, '进入游戏', rightX, startY - rowGap, buttonWidth, buttonHeight, () => this.enterGame());
-        this.addButton(panel, '刷新登录', leftX, startY - rowGap * 2, buttonWidth, buttonHeight, () => this.refresh());
-        this.addButton(panel, '退出登录', rightX, startY - rowGap * 2, buttonWidth, buttonHeight, () => this.logout());
-        this.addButton(panel, '微信登录', leftX, startY - rowGap * 3, buttonWidth, buttonHeight, () => this.thirdLogin('wechat'));
-        this.addButton(panel, '抖音登录', rightX, startY - rowGap * 3, buttonWidth, buttonHeight, () => this.thirdLogin('douyin'));
-        this.addButton(panel, 'Google 登录', leftX, startY - rowGap * 4, buttonWidth, buttonHeight, () => this.thirdLogin('google'));
-        this.addButton(panel, 'iOS 登录', rightX, startY - rowGap * 4, buttonWidth, buttonHeight, () => this.thirdLogin('ios'));
-
-        const logPanelHeight = panelHeight - 520;
-        const logPanel = createPanel(panel, 'LogPanel', panelWidth - 40, logPanelHeight,
-            new Color(8, 13, 24, 255));
-        logPanel.setPosition(0, -(panelHeight / 2) + logPanelHeight / 2 + 24);
-        this.logLabel = createLabel(logPanel, '', panelWidth - 70, logPanelHeight - 24,
-            16, new Color(190, 210, 240, 255));
-        this.logLabel.horizontalAlign = 0;
-        this.logLabel.verticalAlign = VerticalTextAlignment.TOP;
+    start(): void {
+        this.historyList = loadAccountHistory();
+        const account = this.historyList.length > 0 ? this.historyList[0] : this.defaultUsername;
+        if (this.accountInput) {
+            this.accountInput.string = account;
+        }
+        if (this.passwordInput && account && account === this.defaultUsername && this.defaultPassword) {
+            this.passwordInput.string = this.defaultPassword;
+        }
+        if (this.accountDropdown) {
+            this.accountDropdown.onSelect = (username: string) => this.applyHistoryAccount(username);
+        }
+        if (this.registerDialog) {
+            this.registerDialog.onSubmit = (username: string, password: string) => {
+                void this.registerFlow(username, password);
+            };
+        }
+        void this.checkServerOnce();
     }
 
-    private addButton(parent: Node, text: string, x: number, y: number,
-                      width: number, height: number, action: () => void): void {
-        const button = createButton(parent, text, width, height, () => {
-            if (this.busy) {
-                return;
-            }
-            this.busy = true;
-            void (async () => {
-                try {
-                    await Promise.resolve(action());
-                } catch (e) {
-                    this.showError(e);
-                } finally {
-                    this.busy = false;
-                }
-            })();
-        });
-        button.setPosition(x, y);
-    }
-
-    private async loadPublic(): Promise<void> {
-        const config = await this.client.getClientConfig({
-            channel: this.channel,
-            platform: this.platform,
-            appVersion: '1.0.0',
-            deviceId: 'cocos-login-scene'
-        });
-        this.log(`clientConfig: ${JSON.stringify(config)}`);
-        this.log(`loginHealth: ${JSON.stringify(await this.client.getLoginHealth())}`);
-        this.log(`channels: ${JSON.stringify(await this.client.getChannels())}`);
-        this.log(`servers: ${JSON.stringify(await this.client.getServers(this.channel))}`);
-        this.log(`announcements: ${JSON.stringify(await this.client.getAnnouncements(this.channel, 10))}`);
-        this.log(`gameHealth: ${JSON.stringify(await this.client.getGameHealth())}`);
-    }
-
-    private async registerAndLogin(): Promise<void> {
+    /** 服务器检查只在打开登录界面时执行一次，不做轮询。 */
+    private async checkServerOnce(): Promise<void> {
+        this.setServerStatus('正在检查服务器...', COLOR_WAIT);
         try {
-            this.log(`register: ${JSON.stringify(await this.client.register({
-                username: this.username,
-                password: this.password,
-                nickname: this.username
-            }))}`);
+            await this.client.getLoginHealth();
+            const servers = await this.client.getServers(this.channel);
+            setServers(servers);
+            this.setServerStatus(`服务器正常 · 可用区服 ${servers.length} 个`, COLOR_OK);
         } catch (e) {
-            this.log(`注册失败（可能已存在）: ${errorText(e)}`);
+            this.setServerStatus(`服务器连接失败：${errorText(e)}`, COLOR_FAIL);
         }
-        await this.login();
     }
 
-    private async login(): Promise<void> {
-        const response = await this.client.loginPassword({
-            username: this.username,
-            password: this.password
-        });
-        this.log(`login ok accountId=${response.accountId} expiresAt=${response.expiresAt}`);
-        this.log(`me: ${JSON.stringify(await this.client.me())}`);
-    }
-
-    private async enterGame(): Promise<void> {
-        if (!this.client.hasSession()) {
-            await this.login();
-        }
-        const servers = await this.client.getServers(this.channel);
-        if (servers.length === 0) {
-            this.log('没有可用区服');
+    /** Button clickEvents 入口：账号密码登录。 */
+    onClickLogin(): void {
+        if (this.busy) {
             return;
         }
-        const server = this.serverId > 0
-            ? servers.find((item) => item.id === this.serverId) || servers[0]
-            : servers[0];
-        let roles = await this.client.listRoles(server.id);
-        if (roles.length === 0) {
-            this.log(`创建角色: ${this.roleName}`);
-            await this.client.createRole({
-                serverId: server.id,
-                name: this.roleName,
-                avatar: ''
+        if (this.accountDropdown) {
+            this.accountDropdown.close();
+        }
+        void this.loginFlow();
+    }
+
+    private async loginFlow(): Promise<void> {
+        const username = (this.accountInput ? this.accountInput.string : '').trim();
+        const password = this.passwordInput ? this.passwordInput.string : '';
+        if (!username || !password) {
+            this.showToast('请输入账号和密码');
+            return;
+        }
+
+        this.busy = true;
+        this.setLoginEnabled(false);
+        this.showToast('登录中...', 1.2);
+        try {
+            const response = await this.client.loginPassword({ username, password });
+            this.finishLogin(username, response, '登录成功');
+        } catch (e) {
+            this.showToast(errorText(e), 2.4);
+            this.setLoginEnabled(true);
+            this.busy = false;
+        }
+    }
+
+    /** Button clickEvents 入口：打开注册弹窗。 */
+    onClickRegister(): void {
+        if (this.registerDialog) {
+            this.registerDialog.open();
+        }
+    }
+
+    private async registerFlow(username: string, password: string): Promise<void> {
+        if (this.busy) {
+            return;
+        }
+        this.busy = true;
+        this.setLoginEnabled(false);
+        this.showToast('注册中...', 1.2);
+        try {
+            const response = await this.client.register({
+                username,
+                password,
+                nickname: username
             });
-            roles = await this.client.listRoles(server.id);
-        }
-        const role = roles[0];
-        const login = await this.client.enterGame(role.id);
-        this.log(`进入游戏 roleId=${role.id} pushToken=${login.pushToken ? 'yes' : 'no'}`);
-        this.log(`pushUrl: ${login.pushUrl}`);
-        director.loadScene('Game');
-    }
-
-    private async refresh(): Promise<void> {
-        const response = await this.client.refresh();
-        this.log(`refresh ok accessId=${response.accessId}`);
-    }
-
-    private async thirdLogin(kind: string): Promise<void> {
-        const payload = { code: this.thirdCode, nickname: this.username };
-        let response;
-        if (kind === 'wechat') {
-            response = await this.client.loginWechat(payload);
-        } else if (kind === 'douyin') {
-            response = await this.client.loginDouyin(payload);
-        } else if (kind === 'google') {
-            response = await this.client.loginGoogle(payload);
-        } else {
-            response = await this.client.loginIos(payload);
-        }
-        this.log(`${kind} login ok accountId=${response.accountId}`);
-    }
-
-    private async logout(): Promise<void> {
-        await this.client.logout();
-        this.log('已退出登录');
-    }
-
-    private log(message: string): void {
-        const time = new Date().toLocaleTimeString();
-        const line = `[${time}] ${message}`;
-        const current = this.logLabel ? this.logLabel.string : '';
-        const next = `${line}\n${current}`;
-        if (this.logLabel) {
-            this.logLabel.string = next.length > 6000 ? next.substring(0, 6000) : next;
+            this.finishLogin(username, response, '注册成功');
+        } catch (e) {
+            this.showToast(`注册失败：${errorText(e)}`, 2.4);
+            this.setLoginEnabled(true);
+            this.busy = false;
         }
     }
 
-    private showError(error: unknown): void {
-        this.log(`ERROR: ${errorText(error)}`);
+    /** Button clickEvents 入口：展开/收起历史账号下拉框。 */
+    onClickHistory(): void {
+        const dropdown = this.accountDropdown;
+        if (!dropdown) {
+            return;
+        }
+        if (dropdown.isOpen) {
+            dropdown.close();
+            return;
+        }
+        if (this.historyList.length === 0) {
+            this.showToast('暂无历史账号，登录后自动记录');
+            return;
+        }
+        dropdown.open(this.historyList);
+    }
+
+    /** 下拉框选中历史账号：只回填账号，密码需要重新输入。 */
+    private applyHistoryAccount(username: string): void {
+        if (this.accountInput) {
+            this.accountInput.string = username;
+        }
+        if (this.passwordInput) {
+            this.passwordInput.string = '';
+        }
+    }
+
+    private finishLogin(username: string, response: LoginResponse, message: string): void {
+        rememberAccount(username);
+        this.historyList = loadAccountHistory();
+        getEntryContext().nickname = response.nickname || username;
+        this.showToast(message);
+        this.scheduleOnce(() => {
+            director.loadScene('Game', (err) => {
+                if (err) {
+                    this.showToast(`进入游戏场景失败：${err.message || err}`, 2.4);
+                    this.setLoginEnabled(true);
+                    this.busy = false;
+                }
+            });
+        }, 0.9);
+    }
+
+    /** Button clickEvents 入口：公告。 */
+    onClickAnnouncement(): void {
+        void this.openAnnouncement();
+    }
+
+    private async openAnnouncement(): Promise<void> {
+        const dialog = this.announcementDialog;
+        if (!dialog) {
+            return;
+        }
+        dialog.open('公告加载中...');
+        try {
+            const list = await this.client.getAnnouncements(this.channel, 10);
+            if (list.length === 0) {
+                dialog.open('暂无公告');
+                return;
+            }
+            const text = list
+                .map((item, index) => `${index + 1}. ${item.title}\n${item.content}`)
+                .join('\n\n');
+            dialog.open(text);
+        } catch (e) {
+            dialog.open(`公告加载失败\n${errorText(e)}`);
+        }
+    }
+
+    /** Button clickEvents 入口：Google 登录（暂未接入）。 */
+    onClickGoogle(): void {
+        this.showToast('Google 登录暂未开放');
+    }
+
+    /** Button clickEvents 入口：iOS 登录（暂未接入）。 */
+    onClickIos(): void {
+        this.showToast('iOS 登录暂未开放');
+    }
+
+    /** Button clickEvents 入口：微信登录（暂未接入）。 */
+    onClickWechat(): void {
+        this.showToast('微信登录暂未开放');
+    }
+
+    /** Button clickEvents 入口：抖音登录（暂未接入）。 */
+    onClickDouyin(): void {
+        this.showToast('抖音登录暂未开放');
+    }
+
+    private showToast(message: string, duration = 1.8): void {
+        if (this.toast) {
+            this.toast.show(message, duration);
+        }
+    }
+
+    private setLoginEnabled(enabled: boolean): void {
+        if (this.loginButton) {
+            this.loginButton.interactable = enabled;
+        }
+    }
+
+    private setServerStatus(text: string, color: Color): void {
+        if (!this.serverStatusLabel) {
+            return;
+        }
+        this.serverStatusLabel.string = text;
+        this.serverStatusLabel.color = color;
     }
 }
 
