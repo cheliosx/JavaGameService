@@ -87,3 +87,11 @@ export const deployApi = {
   job: (id) => http.get(`/deploy/jobs/${id}`),
   createJob: (data) => http.post('/deploy/jobs', data)
 }
+
+export const clientConfigApi = {
+  list: () => http.get('/client-configs'),
+  create: (data) => http.post('/client-configs', data),
+  update: (id, data) => http.put(`/client-configs/${id}`, data),
+  updateStatus: (id, status) => http.post(`/client-configs/${id}/status`, null, { params: { status } }),
+  remove: (id) => http.delete(`/client-configs/${id}`)
+}

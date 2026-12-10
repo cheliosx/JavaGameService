@@ -33,6 +33,12 @@ const routes = [
         meta: { title: '公告管理', perm: 'announcement:view' }
       },
       {
+        path: 'client-config',
+        name: 'client-config',
+        component: () => import('@/views/ClientConfigView.vue'),
+        meta: { title: '客户端配置', perm: 'clientconfig:view' }
+      },
+      {
         path: 'servers',
         name: 'servers',
         component: () => import('@/views/ServersView.vue'),

@@ -58,6 +58,7 @@ CREATE DATABASE IF NOT EXISTS chelios DEFAULT CHARACTER SET utf8mb4 COLLATE utf8
 - `V1__init_schema.sql`：账号、区服、公告、角色、邮件、后台 RBAC、日志等 12 张表；角色表包含 `(account_id, server_id)` 唯一索引
 - `V2__seed_data.sql`：四个后台角色、22 个权限点、示例区服与公告
 - `V3__deploy_console.sql`：发布服务器、发布版本、发布任务表，以及发布相关权限点
+- `V4__client_config.sql`：客户端启动配置规则表与默认配置
 
 ### 2.2 构建
 
@@ -71,15 +72,15 @@ mvn clean package -DskipTests
 mvn test
 ```
 
-当前共 **140 项单元测试**，全部基于 JUnit 5 + Mockito + Spring Mock，不依赖 MySQL 或 Redis，可在干净环境直接运行：
+当前共 **144 项单元测试**，全部基于 JUnit 5 + Mockito + Spring Mock，不依赖 MySQL 或 Redis，可在干净环境直接运行：
 
 | 模块 | 测试数 | 覆盖重点 |
 | --- | --- | --- |
 | `game-common` | 34 | HMAC 签名、请求过滤器、输入校验、渠道范围、凭证与推送模型 |
-| `login-server` | 24 | 注册、密码登录、刷新、第三方渠道路由、登录限流、区服/公告 |
+| `login-server` | 26 | 注册、密码登录、刷新、第三方渠道路由、登录限流、区服/公告 |
 | `game-server` | 22 | 建角、一账号一区服一角色、角色登录、邮件、世界频道/私聊、账号封禁过滤 |
 | `push-server` | 19 | 连接注册表、离线消息、推送投递、令牌鉴权、在线人数上报 |
-| `admin-server` | 39 | 后台认证、管理员保护、公告上线、区服删除、推送白名单、角色权限、初始化向导、服务监控、发布管理 |
+| `admin-server` | 41 | 后台认证、管理员保护、公告上线、区服删除、推送白名单、角色权限、初始化向导、服务监控、发布管理 |
 | `deploy-worker` | 2 | Ansible inventory/变量生成、发布输入校验 |
 
 
@@ -199,6 +200,39 @@ game:
 | GET | `/api/auth/me` | 需要签名，查询当前账号 |
 | POST | `/api/auth/refresh` | 需要签名，轮换 accessId / secret |
 | POST | `/api/auth/logout` | 需要签名，注销登录态 |
+| POST | `/api/client/config` | 匿名获取客户端启动配置；body `{channel,platform,promoCode,promoChannel,appVersion,deviceId}`，返回 `{serverDomain,config}` |
+
+客户端启动配置请求示例：
+
+```json
+{
+  "channel": "douyin_mini",
+  "platform": "android",
+  "promoCode": "campaign_a",
+  "promoChannel": "douyin_ad",
+  "appVersion": "1.2.0",
+  "deviceId": "device-xxx"
+}
+```
+
+响应示例：
+
+```json
+{
+  "code": 0,
+  "message": "ok",
+  "data": {
+    "serverDomain": "https://game.example.com",
+    "config": {
+      "customerServiceUrl": "https://game.example.com/support",
+      "enableShare": true,
+      "maxRetry": 3
+    }
+  }
+}
+```
+
+`channel` / `platform` / `promoCode` / `promoChannel` 均可选；后台规则中 scopes 为 `*` 或英文逗号分隔值，优先级最高的匹配规则生效。
 
 登录成功响应：
 
@@ -367,14 +401,15 @@ ws://host:8083/ws?token=<pushToken>
 - 邮件：入库 + 推送，离线玩家上线补发
 - 管理员：创建、编辑、禁用、重置密码、分配角色
 - 角色权限：可视化配置权限点（超级管理员固定全部权限）
+- 客户端配置：按渠道/平台/推广参数返回服务器域名和启动 K-V 配置
 - 操作日志：登录、封禁、公告、推送、邮件等全量审计
 - 发布管理：服务器/制品/发布任务管理，由 deploy-worker 通过 Ansible 远程发布
 - 服务监控：登录服、游戏服、推送服健康检查与邮件告警
 
 | 角色 | 权限范围 |
 | --- | --- |
-| 超级管理员 `SUPER_ADMIN` | 全部 25 个权限点 |
-| 策划 `PLANNER` | 仪表盘、公告查看/新建/编辑、区服查看、角色查看 |
+| 超级管理员 `SUPER_ADMIN` | 全部 27 个权限点 |
+| 策划 `PLANNER` | 仪表盘、公告查看/新建/编辑、客户端配置、区服查看、角色查看 |
 | 运营 `OPERATOR` | 公告全部、区服新建/编辑、账号与角色处理、推送、邮件、日志 |
 | 客服 `CS` | 仪表盘、公告查看、账号查看、角色查看、发送邮件 |
 
@@ -451,7 +486,7 @@ ws://host:8083/ws?token=<pushToken>
 
 ## 11. 已验证项
 
-- 单元测试 140 项通过：覆盖签名/过滤器、登录编排、角色与邮件、推送投递、后台 RBAC、初始化向导、服务监控与管理规则
+- 单元测试 144 项通过：覆盖签名/过滤器、登录编排、角色与邮件、推送投递、后台 RBAC、初始化向导、服务监控与管理规则
 - 登录服：注册、密码登录、签名 `/api/auth/me`、HTTP/2 协商
 - 渠道筛选：微信渠道不返回抖音专服；公告按渠道与时间过滤
 - 游戏服：签名建角、角色列表、角色登录、世界频道、状态码 40300 全局封禁

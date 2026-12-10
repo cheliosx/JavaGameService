@@ -11,6 +11,7 @@ const router = useRouter()
 const allMenus = [
   { path: '/dashboard', title: '仪表盘', icon: 'Odometer', perm: 'dashboard:view' },
   { path: '/announcements', title: '公告管理', icon: 'Bell', perm: 'announcement:view' },
+  { path: '/client-config', title: '客户端配置', icon: 'Setting', perm: 'clientconfig:view' },
   { path: '/servers', title: '区服管理', icon: 'Grid', perm: 'server:view' },
   { path: '/accounts', title: '账号管理', icon: 'User', perm: 'account:view' },
   { path: '/player-roles', title: '角色管理', icon: 'Avatar', perm: 'player:view' },
