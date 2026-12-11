@@ -1,23 +1,6 @@
 {
-  // Java 语言服务器（插件本体）运行在 JDK 25 上，避免 "Java 25 or more recent is required" 报错
-  "java.jdt.ls.java.home": "C:\\Program Files\\Amazon Corretto\\jdk25.0.5_1",
-
-  // 项目编译/运行时仍用 JDK 21（对应 pom.xml 的 maven.compiler.release=21）
-  "java.configuration.runtimes": [
-    {
-      "name": "JavaSE-21",
-      "path": "C:\\Users\\PC\\.jdks\\corretto-21.0.7",
-      "default": true
-    },
-    {
-      "name": "JavaSE-25",
-      "path": "C:\\Program Files\\Amazon Corretto\\jdk25.0.5_1"
-    }
-  ],
-
   // Maven 集成
   "java.import.maven.enabled": true,
-  "maven.executable.path": "E:\\apache-maven-3.9.9\\bin\\mvn.cmd",
   "java.configuration.updateBuildConfiguration": "automatic",
 
   // 编码：源码与日志均为 UTF-8，避免中文乱码
