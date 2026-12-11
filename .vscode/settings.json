@@ -1,0 +1,43 @@
+{
+  // Java 语言服务器（插件本体）运行在 JDK 25 上，避免 "Java 25 or more recent is required" 报错
+  "java.jdt.ls.java.home": "C:\\Program Files\\Amazon Corretto\\jdk25.0.5_1",
+
+  // 项目编译/运行时仍用 JDK 21（对应 pom.xml 的 maven.compiler.release=21）
+  "java.configuration.runtimes": [
+    {
+      "name": "JavaSE-21",
+      "path": "C:\\Users\\PC\\.jdks\\corretto-21.0.7",
+      "default": true
+    },
+    {
+      "name": "JavaSE-25",
+      "path": "C:\\Program Files\\Amazon Corretto\\jdk25.0.5_1"
+    }
+  ],
+
+  // Maven 集成
+  "java.import.maven.enabled": true,
+  "maven.executable.path": "E:\\apache-maven-3.9.9\\bin\\mvn.cmd",
+  "java.configuration.updateBuildConfiguration": "automatic",
+
+  // 编码：源码与日志均为 UTF-8，避免中文乱码
+  "files.encoding": "utf8",
+
+  // 调试：编译失败不继续启动；变量显示不转十六进制
+  "java.debug.settings.onBuildFailureProceed": false,
+  "java.debug.settings.showHex": false,
+  // 关键：Windows 中文系统的控制台默认代码页是 936(GBK)，
+  // 必须显式指定 stdout/stderr 编码为 UTF-8，否则 System.out 输出的中文会变成乱码
+  "java.debug.settings.vmArgs": "-Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8",
+  // 调试输出统一走「调试控制台」，它按 UTF-8 解码，和上面的参数配套
+  "java.debug.settings.console": "internalConsole",
+
+  // 集成终端也切到 UTF-8 代码页（65001），避免在终端里跑 java/mvn 时中文乱码
+  "terminal.integrated.profiles.windows": {
+    "PowerShell (UTF-8)": {
+      "source": "PowerShell",
+      "args": ["-NoExit", "-Command", "chcp 65001 > $null"]
+    }
+  },
+  "terminal.integrated.defaultProfile.windows": "PowerShell (UTF-8)"
+}
