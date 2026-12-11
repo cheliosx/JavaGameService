@@ -1,0 +1,29 @@
+{
+    "version": "1.0.1",
+    "data": {
+        "paths": [
+            "scenes",
+            "scripts",
+            "scripts\\net",
+            "scripts\\scenes",
+            "scripts\\ui",
+            "scripts\\net\\ClientContext.ts",
+            "scripts\\net\\ClientProtocolDemo.ts",
+            "scripts\\net\\GameClient.ts",
+            "scripts\\net\\HmacSha256.ts",
+            "scripts\\net\\HttpClient.ts",
+            "scripts\\net\\PushSocket.ts",
+            "scripts\\net\\Types.ts",
+            "scripts\\scenes\\GameScene.ts",
+            "scripts\\scenes\\LoginScene.ts",
+            "scripts\\ui\\AccountDropdown.ts",
+            "scripts\\ui\\AnnouncementDialog.ts",
+            "scripts\\ui\\Marquee.ts",
+            "scripts\\ui\\RegisterDialog.ts",
+            "scripts\\ui\\Toast.ts",
+            "scenes\\Game.scene",
+            "scenes\\Login.scene",
+            "scripts\\net\\README.md"
+        ]
+    }
+}

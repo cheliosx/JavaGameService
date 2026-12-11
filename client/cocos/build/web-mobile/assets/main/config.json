@@ -1,0 +1,80 @@
+{
+    "importBase": "import",
+    "nativeBase": "native",
+    "name": "main",
+    "deps": [],
+    "uuids": [
+        "06d8a2a6d",
+        "0cecbe7d7",
+        "0dd2f1c05",
+        "20835ba4-6145-4fbc-a58a-051ce700aa3e",
+        "20835ba4-6145-4fbc-a58a-051ce700aa3e@6c48a",
+        "20835ba4-6145-4fbc-a58a-051ce700aa3e@f9941",
+        "3f1efaaa-3c88-43df-b608-0df0e5f5f9ec",
+        "7d8f9b89-4fd1-4c9f-a3ab-38ec7cded7ca",
+        "7d8f9b89-4fd1-4c9f-a3ab-38ec7cded7ca@6c48a",
+        "7d8f9b89-4fd1-4c9f-a3ab-38ec7cded7ca@f9941",
+        "a5b7b4bb-ce68-4807-8903-fe95c188acc6",
+        "b730527c-3233-41c2-aaf7-7cdab58f9749",
+        "b730527c-3233-41c2-aaf7-7cdab58f9749@6c48a",
+        "b730527c-3233-41c2-aaf7-7cdab58f9749@f9941",
+        "ba21476f-2866-4f81-9c4d-6e359316e448",
+        "bd1bcaba-bd7d-4a71-b143-997c882383e4",
+        "bd1bcaba-bd7d-4a71-b143-997c882383e4@6c48a",
+        "bd1bcaba-bd7d-4a71-b143-997c882383e4@f9941",
+        "fd8ec536-a354-4a17-9c74-4f3883c378c8"
+    ],
+    "paths": {
+        "a5b7b4bb-ce68-4807-8903-fe95c188acc6": [
+            "db:/assets/scenes/Login",
+            "cc.SceneAsset",
+            1
+        ],
+        "3f1efaaa-3c88-43df-b608-0df0e5f5f9ec": [
+            "db:/assets/scenes/Game",
+            "cc.SceneAsset",
+            1
+        ],
+        "fd8ec536-a354-4a17-9c74-4f3883c378c8": [
+            "db:/internal/default_renderpipeline/builtin-forward",
+            "cc.RenderPipeline",
+            1
+        ],
+        "ba21476f-2866-4f81-9c4d-6e359316e448": [
+            "db:/internal/physics/default-physics-material",
+            "cc.PhysicsMaterial",
+            1
+        ]
+    },
+    "scenes": {
+        "db://assets/scenes/Login.scene": "a5b7b4bb-ce68-4807-8903-fe95c188acc6",
+        "db://assets/scenes/Game.scene": "3f1efaaa-3c88-43df-b608-0df0e5f5f9ec"
+    },
+    "packs": {
+        "0dd2f1c05": [
+            "7d8f9b89-4fd1-4c9f-a3ab-38ec7cded7ca@6c48a",
+            "20835ba4-6145-4fbc-a58a-051ce700aa3e@6c48a",
+            "b730527c-3233-41c2-aaf7-7cdab58f9749@6c48a",
+            "bd1bcaba-bd7d-4a71-b143-997c882383e4@6c48a"
+        ],
+        "06d8a2a6d": [
+            "20835ba4-6145-4fbc-a58a-051ce700aa3e@f9941",
+            "3f1efaaa-3c88-43df-b608-0df0e5f5f9ec",
+            "7d8f9b89-4fd1-4c9f-a3ab-38ec7cded7ca@f9941",
+            "b730527c-3233-41c2-aaf7-7cdab58f9749@f9941"
+        ],
+        "0cecbe7d7": [
+            "a5b7b4bb-ce68-4807-8903-fe95c188acc6",
+            "bd1bcaba-bd7d-4a71-b143-997c882383e4@f9941"
+        ]
+    },
+    "versions": {
+        "import": [],
+        "native": []
+    },
+    "redirect": [],
+    "debug": true,
+    "extensionMap": {},
+    "hasPreloadScript": true,
+    "dependencyRelationships": {}
+}
