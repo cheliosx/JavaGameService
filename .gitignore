@@ -42,11 +42,6 @@ config/
 .project
 
 # VS Code: keep project config, ignore local browser profiles
-.vscode/*
-!.vscode/settings.json
-!.vscode/extensions.json
-!.vscode/launch.json
-!.vscode/tasks.json
 .vscode/.chrome-admin-web/
 .vscode/.edge-admin-web/
 
