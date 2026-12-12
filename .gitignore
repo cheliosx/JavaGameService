@@ -46,10 +46,11 @@ config/
 .vscode/.edge-admin-web/
 
 # Cocos Creator client generated files
-clinet/cocos/library/
-clinet/cocos/temp/
-clinet/cocos/local/
-clinet/cocos/build/
-clinet/cocos/profiles/
-clinet/cocos/native/
-clinet/cocos/node_modules/
+client/cocos/library/
+client/cocos/temp/
+client/cocos/local/
+client/cocos/build/
+client/cocos/profiles/
+client/cocos/native/
+client/cocos/node_modules/
+
