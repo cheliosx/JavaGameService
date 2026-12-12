@@ -45,15 +45,31 @@ config/
 .vscode/.chrome-admin-web/
 .vscode/.edge-admin-web/
 
-# Cocos Creator client generated files
-client/cocos/library/
-client/cocos/temp/
-client/cocos/local/
-client/cocos/build/
-client/cocos/profiles/
-client/cocos/native/
-client/cocos/node_modules/
-client/cocos/.mcp.json
-client/cocos/.mcp.json.*
-client/cocos/.pink-bridge.json
+
+#///////////////////////////
+# Cocos Creator Project
+#///////////////////////////
+
+library/
+temp/
+local/
+build/
+profiles/
+native/engine/android/**/*/assets
+
+#//////////////////////////
+# NPM
+#//////////////////////////
+node_modules/
+
+#//////////////////////////
+# VSCode
+#//////////////////////////
+.vscode/
+
+#//////////////////////////
+# WebStorm
+#//////////////////////////
+.idea/
+
 
