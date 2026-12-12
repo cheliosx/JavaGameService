@@ -53,4 +53,7 @@ client/cocos/build/
 client/cocos/profiles/
 client/cocos/native/
 client/cocos/node_modules/
+client/cocos/.mcp.json
+client/cocos/.mcp.json.*
+client/cocos/.pink-bridge.json
 
