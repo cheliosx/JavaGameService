@@ -50,7 +50,7 @@
 
 ## 高频陷阱
 
-- `http://game.my-test.com` 与 `ws://game.my-test.com/ws` 同时硬编码在代码默认值和两个场景里；换地址要同时改 `GameClient` 默认值与 `Login.scene`（`Game.scene` 不初始化地址）。
+- `http://chelios.com` 与 `ws://chelios/ws` 同时硬编码在代码默认值和两个场景里；换地址要同时改 `GameClient` 默认值与 `Login.scene`（`Game.scene` 不初始化地址）。
 - 默认测试账号/密码同时存在于 `LoginScene.ts` 默认值和 `Login.scene` 序列化值中，发布前必须清空。
 - 签名串依赖 `METHOD\npathWithQuery\naccessId\ntimestamp\nnonce`，query 顺序或编码一变签名就失效；时间戳需在服务端 5 分钟窗口内。
 - 服务端 HTTP 200 也可能业务失败：`40100` 未登录、`40005` 角色名重复、`50000` 网络/解析错误；非 2xx 时 `ApiError.code` 是 HTTP 状态码。

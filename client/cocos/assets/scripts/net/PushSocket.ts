@@ -11,7 +11,7 @@ interface PushFrame {
 
 /**
  * 推送服 WebSocket 客户端。
- * 地址示例：ws://game.my-test.com/ws?token=角色登录 pushToken
+ * 地址示例：ws://chelios.com/ws?token=角色登录 pushToken
  */
 export class PushSocket {
     private readonly baseUrl: string;

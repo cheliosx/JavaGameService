@@ -22,8 +22,8 @@ import {
     WorldChatPayload
 } from './Types';
 
-export const DEFAULT_BASE_URL = 'http://game.my-test.com';
-export const DEFAULT_PUSH_URL = 'ws://game.my-test.com/ws';
+export const DEFAULT_BASE_URL = 'http://chelios.com';
+export const DEFAULT_PUSH_URL = 'ws://chelios/ws';
 
 interface StoredSession extends AuthCredentials {
     accountId: string;
@@ -241,7 +241,7 @@ export class GameClient {
 
     /**
      * 连接推送服。默认使用角色登录返回的 pushUrl；
-     * 如果返回的是 127.0.0.1/localhost，则替换成客户端配置的 game.my-test.com 地址。
+     * 如果返回的是 127.0.0.1/localhost，则替换成客户端配置的 chelios.com 地址。
      */
     connectPush(overridePushUrl?: string): PushSocket {
         if (!this.activeRole) {

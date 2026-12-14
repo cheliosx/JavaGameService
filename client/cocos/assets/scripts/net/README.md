@@ -5,13 +5,13 @@
 服务端根地址默认：
 
 ```ts
-http://game.my-test.com
+http://chelios.com
 ```
 
 推送地址默认：
 
 ```ts
-ws://game.my-test.com/ws
+ws://cheliost.com/ws
 ```
 
 ## 文件
@@ -32,7 +32,7 @@ ClientProtocolDemo.ts Cocos 联调组件示例
 ```ts
 import { GameClient } from './net/GameClient';
 
-const client = new GameClient('http://game.my-test.com', 'ws://game.my-test.com/ws');
+const client = new GameClient('http://chelios.com', 'ws://chelios.com/ws');
 
 const config = await client.getClientConfig({
   channel: 'password',
@@ -90,7 +90,7 @@ client.connectPush().onPush((message) => {
 
 ### 推送服
 
-- `ws://game.my-test.com/ws?token=pushToken`
+- `ws://chelios.com/ws?token=pushToken`
 - 接收 `connected`
 - 接收 `push`，类型：
   - `WORLD_CHAT`
@@ -127,7 +127,7 @@ sign = hex(HMAC-SHA256(secret, canonical))
 
 - 设备时间误差必须在服务端允许的 5 分钟内。
 - `refresh` 会轮换 `accessId` / `secret`，客户端已自动更新本地登录态。
-- 游戏服 `PUSH_WS_URL` 必须配置为 `ws://game.my-test.com/ws`，否则角色登录返回的推送地址仍是内网地址。
+- 游戏服 `PUSH_WS_URL` 必须配置为 `ws://chelios.com/ws`，否则角色登录返回的推送地址仍是内网地址。
 - Cocos 编辑器预览的 Origin 通常是 `http://localhost:7456`，Nginx 已配置 CORS。
-- 若使用 HTTPS 页面，必须改用 `https://game.my-test.com` 和 `wss://game.my-test.com/ws`。
+- 若使用 HTTPS 页面，必须改用 `https://chelios.com` 和 `wss://chelios.com/ws`。
 - 新增脚本后，在 Cocos Creator 中执行资源刷新，Meta 文件由编辑器生成。
