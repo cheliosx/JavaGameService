@@ -32,8 +32,8 @@ node_modules/
 # Runtime
 logs/
 
-# Admin bootstrap secrets
-config/
+# Admin bootstrap secrets（仅根目录运行时配置目录，避免忽略源码中的 **/config/ 包）
+/config/
 
 # IDE
 .idea/
